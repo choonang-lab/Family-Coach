@@ -113,7 +113,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v13';
+const BUILD = 'v14';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -289,7 +289,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------- State ---------- */
 function blank() {
   return { v: 1, settings: { kids: [{ id: 'a', name: 'Son' }, { id: 'b', name: 'Daughter' }], partner: '', start: '2026-11-23', go: '2026-11-25', weekendExtra: 60 },
-    days: {}, checks: {}, custom: {}, targets: {}, reviews: {}, commits: {}, lastBackup: null, savedAt: null };
+    days: {}, checks: {}, custom: {}, targets: {}, reviews: {}, commits: {}, words: {}, lastBackup: null, savedAt: null };
 }
 function fill(d, b) {
   for (const k in b) {
@@ -627,10 +627,53 @@ function vReview() {
     h += '<div class="card"><div class="ch">House rules, day by day</div>' + rulesCal() + '<div class="legend"><span><i style="border-color:var(--good);border-top-width:8px"></i>all held</span><span><i style="border-color:var(--bad);border-top-width:8px"></i>slipped</span><span><i style="border-color:var(--chip);border-top-width:8px"></i>not logged</span></div></div>';
   }
 
+  h += vWords();
+
   // Past decisions
   const past = Object.keys(D.reviews).map(Number).filter((w) => D.reviews[w].decision).sort((a, b) => b - a);
   if (past.length) h += '<h3 class="sec">What we agreed</h3><div class="card">' + past.map((w) => '<div class="row" style="display:block"><div class="when">Week ' + w + '</div><div class="small">' + esc(D.reviews[w].decision) + '</div></div>').join('') + '</div>';
   return h;
+}
+/* ---------- Chinese word tracking ---------- */
+const WSTAT = [['new', 'Not yet', 'bad'], ['shaky', 'Shaky', 'warn'], ['known', 'Known', 'good']];
+function vWords() {
+  const W = D.words || {};
+  let h = '<h3 class="sec">Chinese words</h3>';
+  kids().forEach((k) => {
+    const m = W[k.id] || {}, list = Object.keys(m);
+    if (!list.length) return;
+    const by = {}; WSTAT.forEach(([st]) => { by[st] = list.filter((w) => m[w].s === st).sort((a, b) => (m[b].at || '').localeCompare(m[a].at || '')); });
+    const last = list.map((w) => m[w].at || '').sort().pop();
+    const chips = (st, cls) => '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + by[st].map((w) => '<button class="chip ' + cls + '" style="border:0;font-size:15px;padding:4px 10px" data-act="wcycle" data-k="' + k.id + '" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
+    h += '<div class="card"><div class="ch">' + esc(k.name) + '<span class="chip">' + list.length + ' words</span></div><div class="grid2">' +
+      stat(by.known.length, 'known') + stat(by.shaky.length, 'shaky') + stat(by['new'].length, 'not yet') + stat(last ? shortD(last) : '–', 'last update') + '</div>' +
+      (by['new'].length ? '<div class="q">Not yet: practise these</div>' + chips('new', 'bad') : '') +
+      (by.shaky.length ? '<div class="q">Shaky</div>' + chips('shaky', 'warn') : '') +
+      (by.known.length ? '<details><summary class="small mute" style="padding:10px 0 4px;cursor:pointer">' + by.known.length + ' known · show</summary>' + chips('known', 'good') + '</details>' : '') +
+      '<div class="when" style="margin-top:8px">Tap a word to move it: not yet → shaky → known.</div></div>';
+  });
+  h += '<div class="card"><div class="ch">Add a word update</div><div class="when">After reading, circle the words that needed help and underline the hesitations. Send Claude a photo, then paste the update it sends back here.</div>' +
+    '<textarea id="wordpaste" placeholder="FC-WORDS a 2026-12-04&#10;known: …&#10;shaky: …&#10;new: …" style="margin-top:8px"></textarea>' +
+    '<div class="actions"><button class="btn sm" data-act="wordsadd">Add</button></div></div>';
+  return h;
+}
+function addWords(text) {
+  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const head = lines.length && lines[0].match(/^FC-WORDS\s+(\S+)\s+(\d{4}-\d{2}-\d{2})/i);
+  if (!head) throw new Error('Start with the FC-WORDS line from Claude');
+  const id = head[1], date = head[2];
+  if (!kids().some((k) => k.id === id)) throw new Error('Unknown child id: ' + id);
+  const m = (D.words = D.words || {})[id] = D.words[id] || {}, n = { known: 0, shaky: 0, new: 0 }; let skipped = 0;
+  lines.slice(1).forEach((l) => {
+    const mm = l.match(/^(known|shaky|new|not yet)\s*[:：]\s*(.*)$/i); if (!mm) return;
+    const st = mm[1].toLowerCase() === 'not yet' ? 'new' : mm[1].toLowerCase();
+    mm[2].split(/[\s,，、;；]+/).filter(Boolean).forEach((w) => {
+      if (m[w] && (m[w].at || '') > date) { skipped++; return; }
+      m[w] = { s: st, at: date, first: (m[w] && m[w].first) || date }; n[st]++;
+    });
+  });
+  if (!n.known && !n.shaky && !n.new) throw new Error(skipped ? 'Nothing new: these words have later updates already' : 'No words found in the update');
+  return n;
 }
 function stat(v, k) { return '<div class="stat"><div class="v">' + v + '</div><div class="k">' + esc(k) + '</div></div>'; }
 
@@ -787,6 +830,11 @@ function mergeIn(inc, quiet) {
     const mine = D.commits[id] = D.commits[id] || [];
     (inc.commits[id] || []).forEach((c) => { if (!mine.some((m) => m.from === c.from)) mine.push(c); });
   }
+  D.words = D.words || {};
+  for (const id in (inc.words || {})) {
+    const mine = D.words[id] = D.words[id] || {};
+    for (const w in inc.words[id]) { const x = inc.words[id][w]; if (x && (!mine[w] || (x.at || '') > (mine[w].at || ''))) mine[w] = x; }
+  }
   for (const n in (inc.custom || {})) {
     const mine = D.custom[n] = D.custom[n] || [];
     (inc.custom[n] || []).forEach((c) => { if (!mine.some((m) => m.id === c.id)) mine.push(c); });
@@ -846,6 +894,8 @@ document.addEventListener('click', (e) => {
   if (a === 'cidea') { const inp = document.getElementById('cin-' + k); if (inp) { inp.value = (COMMIT_IDEAS[k] || [])[Number(v)] || ''; inp.focus(); } return; }
   if (a === 'cset') { const inp = document.getElementById('cin-' + k), t = inp && inp.value.trim(); if (!t) { toast('Write the commitment first'); return; } const c = commitFor(k, todayStr()); if (c && c.t === t) { toast('Already set'); return; } setCommit(k, t); save(); render(); toast('Commitment set from today'); return; }
   if (a === 'cclear') { setCommit(k, ''); save(); render(); toast('Commitment ended'); return; }
+  if (a === 'wcycle') { const m = (D.words || {})[k] || {}, x = m[v]; if (!x) return; const order = ['new', 'shaky', 'known']; x.s = order[(order.indexOf(x.s) + 1) % 3]; x.at = todayStr(); save(); render(); return; }
+  if (a === 'wordsadd') { const ta = document.getElementById('wordpaste'); try { const n = addWords(ta && ta.value); save(); render(); toast('Added ' + n.known + ' known, ' + n.shaky + ' shaky, ' + n['new'] + ' not yet'); } catch (err) { toast(err.message); } return; }
   if (a === 'ics') { download(icsText(), 'family-coach-reminders.ics', 'text/calendar'); return; }
   if (a === 'savefile') { saveFile(); return; }
   if (a === 'ghsave') {
