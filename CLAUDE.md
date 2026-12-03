@@ -25,8 +25,11 @@ HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, n
    `reviews[week] = {worked, slipped, change, decision, at, kids:{<id>:{happened, next}}}`.
    `commits[<kidId>|'us'] = [{t, from}]` is a history (latest `from` <= date applies; `t:''` ends it);
    the daily tick is `kids[id].commit` / `rules.us`.
-   `words[<kidId>][<word>] = {s:'new'|'shaky'|'known', at, first}` (reading-word tracker, filled by pasting an
-   `FC-WORDS <kidId> <date>` block; merge keeps the newer `at` per word). Checklist item ids are progress keys:
+   `words[<kidId>][<word>] = {s:'new'|'shaky'|'known', at, first}` (reading-word tracker, Chinese and English told apart by script, English lowercased; filled by pasting an
+   `FC-WORDS <kidId> <date>` block; merge keeps the newer `at` per word).
+   `chats = [{id, kid, subject, q, steps[4], wrong (1-4, 0 = all right), out:['A'..'H'], notes, at, upd}]`: occasional
+   mistake chats, never part of the daily log. Outcome codes A misread axis, B opposites trap, C rushing, D scale slip,
+   E no running total, F memory over data, G concept gap, H other: never renumber. Merge by id, newer `upd` wins. Checklist item ids are progress keys:
    never rename or reuse them.
 5. **Merge never drops data:** restore and GitHub sync use `mergeIn` (phone wins per field, missing
    fields filled). Keep it that way.

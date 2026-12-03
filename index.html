@@ -113,7 +113,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v14';
+const BUILD = 'v16';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -289,7 +289,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------- State ---------- */
 function blank() {
   return { v: 1, settings: { kids: [{ id: 'a', name: 'Son' }, { id: 'b', name: 'Daughter' }], partner: '', start: '2026-11-23', go: '2026-11-25', weekendExtra: 60 },
-    days: {}, checks: {}, custom: {}, targets: {}, reviews: {}, commits: {}, words: {}, lastBackup: null, savedAt: null };
+    days: {}, checks: {}, custom: {}, targets: {}, reviews: {}, commits: {}, words: {}, chats: [], lastBackup: null, savedAt: null };
 }
 function fill(d, b) {
   for (const k in b) {
@@ -628,6 +628,7 @@ function vReview() {
   }
 
   h += vWords();
+  h += vChats();
 
   // Past decisions
   const past = Object.keys(D.reviews).map(Number).filter((w) => D.reviews[w].decision).sort((a, b) => b - a);
@@ -636,25 +637,66 @@ function vReview() {
 }
 /* ---------- Chinese word tracking ---------- */
 const WSTAT = [['new', 'Not yet', 'bad'], ['shaky', 'Shaky', 'warn'], ['known', 'Known', 'good']];
+function wLang(w) { return /[㐀-鿿]/.test(w) ? 'zh' : 'en'; }
 function vWords() {
   const W = D.words || {};
-  let h = '<h3 class="sec">Chinese words</h3>';
+  let h = '<h3 class="sec">Reading words</h3>';
   kids().forEach((k) => {
-    const m = W[k.id] || {}, list = Object.keys(m);
-    if (!list.length) return;
-    const by = {}; WSTAT.forEach(([st]) => { by[st] = list.filter((w) => m[w].s === st).sort((a, b) => (m[b].at || '').localeCompare(m[a].at || '')); });
-    const last = list.map((w) => m[w].at || '').sort().pop();
-    const chips = (st, cls) => '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + by[st].map((w) => '<button class="chip ' + cls + '" style="border:0;font-size:15px;padding:4px 10px" data-act="wcycle" data-k="' + k.id + '" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
-    h += '<div class="card"><div class="ch">' + esc(k.name) + '<span class="chip">' + list.length + ' words</span></div><div class="grid2">' +
-      stat(by.known.length, 'known') + stat(by.shaky.length, 'shaky') + stat(by['new'].length, 'not yet') + stat(last ? shortD(last) : '–', 'last update') + '</div>' +
-      (by['new'].length ? '<div class="q">Not yet: practise these</div>' + chips('new', 'bad') : '') +
-      (by.shaky.length ? '<div class="q">Shaky</div>' + chips('shaky', 'warn') : '') +
-      (by.known.length ? '<details><summary class="small mute" style="padding:10px 0 4px;cursor:pointer">' + by.known.length + ' known · show</summary>' + chips('known', 'good') + '</details>' : '') +
-      '<div class="when" style="margin-top:8px">Tap a word to move it: not yet → shaky → known.</div></div>';
+    const m = W[k.id] || {}, all = Object.keys(m);
+    if (!all.length) return;
+    const last = all.map((w) => m[w].at || '').sort().pop();
+    h += '<div class="card"><div class="ch">' + esc(k.name) + '<span class="chip">last update ' + (last ? shortD(last) : '–') + '</span></div>';
+    [['zh', 'Chinese'], ['en', 'English']].forEach(([lg, label]) => {
+      const list = all.filter((w) => wLang(w) === lg);
+      if (!list.length) return;
+      const by = {}; WSTAT.forEach(([st]) => { by[st] = list.filter((w) => m[w].s === st).sort((a, b) => (m[b].at || '').localeCompare(m[a].at || '')); });
+      const chips = (st, cls) => '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + by[st].map((w) => '<button class="chip ' + cls + '" style="border:0;font-size:15px;padding:4px 10px" data-act="wcycle" data-k="' + k.id + '" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
+      h += '<div class="row" style="display:block"><div class="ch" style="margin:4px 0"><span>' + label + '</span><span class="small mute">' + by.known.length + ' known · ' + by.shaky.length + ' shaky · ' + by['new'].length + ' not yet</span></div>' +
+        (by['new'].length ? '<div class="q">Not yet: practise these</div>' + chips('new', 'bad') : '') +
+        (by.shaky.length ? '<div class="q">Shaky</div>' + chips('shaky', 'warn') : '') +
+        (by.known.length ? '<details><summary class="small mute" style="padding:10px 0 4px;cursor:pointer">' + by.known.length + ' known · show</summary>' + chips('known', 'good') + '</details>' : '') + '</div>';
+    });
+    h += '<div class="when" style="margin-top:8px">Tap a word to move it: not yet → shaky → known.</div></div>';
   });
-  h += '<div class="card"><div class="ch">Add a word update</div><div class="when">After reading, circle the words that needed help and underline the hesitations. Send Claude a photo, then paste the update it sends back here.</div>' +
+  h += '<div class="card"><div class="ch">Add a word update</div><div class="when">After reading, the marked words (circled or underlined) tell Claude what to track. Send Claude a photo of the pages, then paste the update it sends back here.</div>' +
     '<textarea id="wordpaste" placeholder="FC-WORDS a 2026-12-04&#10;known: …&#10;shaky: …&#10;new: …" style="margin-top:8px"></textarea>' +
     '<div class="actions"><button class="btn sm" data-act="wordsadd">Add</button></div></div>';
+  return h;
+}
+/* ---------- Mistake chats (occasional, not part of the daily log) ---------- */
+const OUTCOMES = [['A', 'Misread the axis or label'], ['B', 'Opposites or wording trap'], ['C', 'Rushing, careless'], ['D', 'Scale slip (what each line is worth)'], ['E', 'No running total'], ['F', 'Used memory instead of the data'], ['G', 'Concept gap'], ['H', 'Other']];
+let chatDraft = null, chatOpen = false;
+function newDraft() { return { kid: (kids()[0] || {}).id, subject: 'Science', q: '', steps: ['', '', '', ''], wrong: null, out: [], notes: '', at: todayStr() }; }
+function vChats() {
+  const d = chatDraft = chatDraft || newDraft(), list = (D.chats || []).slice().sort((a, b) => (b.at || '').localeCompare(a.at || '') || (b.upd || '').localeCompare(a.upd || ''));
+  const kn = (id) => (kids().find((k) => k.id === id) || {}).name || id;
+  const ol = (c) => OUTCOMES.find((o) => o[0] === c) || [c, c];
+  let h = '<h3 class="sec">Mistake chats</h3>';
+  h += '<details class="card" id="chatform"' + (!list.length || chatOpen ? ' open' : '') + '><summary><div class="ch"><span>New mistake chat</span><span class="chip">about 5 min</span></div><div class="when">Find out how a question went wrong, not just that it did.</div></summary>' +
+    '<div class="note info small" style="margin:8px 0">Say first: "I am not checking if you are right. I want to see how your brain does this."</div>' +
+    '<ol class="say small"><li>Cover the old answer. Do not show the right one.</li><li>They redo it, thinking aloud.</li><li>Ask the steps in order. Stop at the first wrong step: that is the diagnosis.</li><li>No correcting during the chat. Praise one thing, then show the answer.</li></ol>' +
+    '<div class="row"><div class="lbl">Child</div>' + seg('cdkid', 'kid', kids().map((k) => [k.id, esc(k.name)]), d.kid) + '</div>' +
+    '<label class="field"><span>Subject</span><input type="text" maxlength="40" data-act="cd" data-k="subject" value="' + esc(d.subject) + '"></label>' +
+    '<label class="field"><span>Question</span><input type="text" maxlength="60" data-act="cd" data-k="q" value="' + esc(d.q) + '" placeholder="e.g. Science Q12"></label>' +
+    d.steps.map((t, i) => '<label class="field"><span>Step ' + (i + 1) + ' (what you ask)</span><input type="text" maxlength="200" data-act="cd" data-k="step" data-i="' + i + '" value="' + esc(t) + '"></label>').join('') +
+    '<div class="q">First wrong step</div>' + seg('cdwrong', 'wrong', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [0, 'None', 'good']], d.wrong) +
+    '<div class="q">What it was (tick all that fit)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' +
+    OUTCOMES.map(([c, l]) => '<button class="chip ' + (d.out.includes(c) ? 'warn' : '') + '" style="border:0;text-align:left;white-space:normal;padding:5px 9px" data-act="cdout" data-v="' + c + '">' + c + ' · ' + esc(l) + '</button>').join('') + '</div>' +
+    '<div class="q">Notes</div><textarea data-act="cd" data-k="notes" placeholder="What they said, what to practise">' + esc(d.notes) + '</textarea>' +
+    '<label class="field"><span>Date</span><input type="date" data-act="cd" data-k="at" value="' + esc(d.at) + '"></label>' +
+    '<div class="actions"><button class="btn" data-act="cdsave">Save chat</button><button class="btn ghost" data-act="cdclear">Clear</button></div></details>';
+  if (list.length) {
+    const cnt = {}; list.forEach((c) => (c.out || []).forEach((o) => { cnt[o] = (cnt[o] || 0) + 1; }));
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    h += '<div class="card"><div class="ch">Past chats<span class="chip">' + list.length + '</span></div>' +
+      (top.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px">' + top.map((o) => '<span class="chip ' + (cnt[o] >= 2 ? 'bad' : '') + '">' + o + ' · ' + esc(ol(o)[1]) + ' ×' + cnt[o] + '</span>').join('') + '</div><div class="when">Red = seen 2 or more times: a pattern worth practising.</div>' : '') +
+      list.map((c) => '<details class="row" style="display:block"><summary style="cursor:pointer"><div class="small"><b>' + esc(c.q || 'Question') + '</b> <span class="mute">· ' + esc(kn(c.kid)) + ' · ' + esc(c.subject || '') + ' · ' + shortD(c.at) + '</span></div><div class="when">' +
+        (c.wrong ? 'First wrong at step ' + c.wrong : (c.wrong === 0 ? 'All steps right' : 'Step not recorded')) + ((c.out || []).length ? ' · ' + c.out.join(', ') : '') + '</div></summary>' +
+        '<ol class="say small">' + (c.steps || []).map((t, i) => t ? '<li' + (c.wrong === i + 1 ? ' style="color:var(--bad);font-weight:600"' : '') + '>' + esc(t) + '</li>' : '').join('') + '</ol>' +
+        ((c.out || []).length ? '<div class="small">' + c.out.map((o) => esc(o + ': ' + ol(o)[1])).join('<br>') + '</div>' : '') +
+        (c.notes ? '<div class="small mute" style="margin-top:4px">' + esc(c.notes) + '</div>' : '') +
+        '<div class="actions"><button class="btn sm ghost" data-act="cduse" data-v="' + esc(c.id) + '">Use these steps again</button><button class="btn sm ghost" data-act="cddel" data-v="' + esc(c.id) + '">Delete</button></div></details>').join('') + '</div>';
+  }
   return h;
 }
 function addWords(text) {
@@ -667,7 +709,10 @@ function addWords(text) {
   lines.slice(1).forEach((l) => {
     const mm = l.match(/^(known|shaky|new|not yet)\s*[:：]\s*(.*)$/i); if (!mm) return;
     const st = mm[1].toLowerCase() === 'not yet' ? 'new' : mm[1].toLowerCase();
-    mm[2].split(/[\s,，、;；]+/).filter(Boolean).forEach((w) => {
+    // Commas separate entries when present (so English phrases can keep their spaces); otherwise spaces do.
+    const parts = /[,，、;；]/.test(mm[2]) ? mm[2].split(/[,，、;；]+/) : mm[2].split(/\s+/);
+    parts.map((w) => w.trim()).filter(Boolean).forEach((w0) => {
+      const w = wLang(w0) === 'en' ? w0.toLowerCase().replace(/\s+/g, ' ') : w0.replace(/\s+/g, '');
       if (m[w] && (m[w].at || '') > date) { skipped++; return; }
       m[w] = { s: st, at: date, first: (m[w] && m[w].first) || date }; n[st]++;
     });
@@ -830,6 +875,8 @@ function mergeIn(inc, quiet) {
     const mine = D.commits[id] = D.commits[id] || [];
     (inc.commits[id] || []).forEach((c) => { if (!mine.some((m) => m.from === c.from)) mine.push(c); });
   }
+  D.chats = D.chats || [];
+  (inc.chats || []).forEach((c) => { if (!c || !c.id) return; const i = D.chats.findIndex((m) => m.id === c.id); if (i < 0) D.chats.push(c); else if ((c.upd || '') > (D.chats[i].upd || '')) D.chats[i] = c; });
   D.words = D.words || {};
   for (const id in (inc.words || {})) {
     const mine = D.words[id] = D.words[id] || {};
@@ -894,6 +941,18 @@ document.addEventListener('click', (e) => {
   if (a === 'cidea') { const inp = document.getElementById('cin-' + k); if (inp) { inp.value = (COMMIT_IDEAS[k] || [])[Number(v)] || ''; inp.focus(); } return; }
   if (a === 'cset') { const inp = document.getElementById('cin-' + k), t = inp && inp.value.trim(); if (!t) { toast('Write the commitment first'); return; } const c = commitFor(k, todayStr()); if (c && c.t === t) { toast('Already set'); return; } setCommit(k, t); save(); render(); toast('Commitment set from today'); return; }
   if (a === 'cclear') { setCommit(k, ''); save(); render(); toast('Commitment ended'); return; }
+  if (a === 'cdkid' || a === 'cdwrong') { const d = chatDraft = chatDraft || newDraft(), pv = parseVal(v); if (a === 'cdkid') d.kid = v; else d.wrong = d.wrong === pv ? null : pv; chatOpen = true; render(); return; }
+  if (a === 'cdout') { const d = chatDraft = chatDraft || newDraft(), i = d.out.indexOf(v); if (i < 0) d.out.push(v); else d.out.splice(i, 1); chatOpen = true; render(); return; }
+  if (a === 'cdclear') { chatDraft = newDraft(); chatOpen = false; render(); return; }
+  if (a === 'cdsave') {
+    const d = chatDraft || newDraft();
+    if (!d.q.trim()) { toast('Add the question label first'); return; }
+    if (d.wrong == null && !d.out.length) { toast('Pick the first wrong step or an outcome'); return; }
+    (D.chats = D.chats || []).push({ id: 'm' + Date.now(), kid: d.kid, subject: d.subject.trim(), q: d.q.trim(), steps: d.steps.map((t) => t.trim()), wrong: d.wrong, out: d.out.slice().sort(), notes: d.notes.trim(), at: d.at || todayStr(), upd: new Date().toISOString() });
+    chatDraft = newDraft(); chatOpen = false; save(); render(); toast('Chat saved'); return;
+  }
+  if (a === 'cduse') { const c = (D.chats || []).find((x) => x.id === v); if (!c) return; chatDraft = Object.assign(newDraft(), { kid: c.kid, subject: c.subject || '', q: c.q || '', steps: (c.steps || []).concat(['', '', '', '']).slice(0, 4) }); chatOpen = true; render(); const f = document.getElementById('chatform'); if (f) f.scrollIntoView(); toast('Steps loaded into a new chat'); return; }
+  if (a === 'cddel') { if (!confirm('Delete this chat? This cannot be undone.')) return; D.chats = (D.chats || []).filter((x) => x.id !== v); save(); render(); return; }
   if (a === 'wcycle') { const m = (D.words || {})[k] || {}, x = m[v]; if (!x) return; const order = ['new', 'shaky', 'known']; x.s = order[(order.indexOf(x.s) + 1) % 3]; x.at = todayStr(); save(); render(); return; }
   if (a === 'wordsadd') { const ta = document.getElementById('wordpaste'); try { const n = addWords(ta && ta.value); save(); render(); toast('Added ' + n.known + ' known, ' + n.shaky + ' shaky, ' + n['new'] + ' not yet'); } catch (err) { toast(err.message); } return; }
   if (a === 'ics') { download(icsText(), 'family-coach-reminders.ics', 'text/calendar'); return; }
@@ -944,6 +1003,13 @@ document.addEventListener('change', (e) => {
 });
 let rvTimer = null;
 document.addEventListener('input', (e) => {
+  const el0 = e.target;
+  if (el0.dataset && el0.dataset.act === 'cd') {
+    const d = chatDraft = chatDraft || newDraft(), k0 = el0.dataset.k; chatOpen = true;
+    if (k0 === 'step') d.steps[Number(el0.dataset.i)] = el0.value; else d[k0] = el0.value;
+    if (k0 === 'q') { const prev = (D.chats || []).filter((c) => c.q && c.q.trim().toLowerCase() === el0.value.trim().toLowerCase()).pop(); if (prev && !d.steps.some(Boolean)) { d.steps = (prev.steps || []).concat(['', '', '', '']).slice(0, 4); render(); const qi = document.querySelector('[data-act=cd][data-k=q]'); if (qi) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); } toast('Steps filled from the last chat on this question'); } }
+    return;
+  }
   const el = e.target; if (!el.dataset || (el.dataset.act !== 'rv' && el.dataset.act !== 'rvk')) return;
   const n = revWeek || defaultReviewWeek(), r = D.reviews[n] = D.reviews[n] || {};
   if (el.dataset.act === 'rvk') { r.kids = r.kids || {}; const rk = r.kids[el.dataset.kid] = r.kids[el.dataset.kid] || {}; rk[el.dataset.k] = el.value; }
