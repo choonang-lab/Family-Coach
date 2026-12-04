@@ -113,7 +113,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v17';
+const BUILD = 'v18';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -159,6 +159,7 @@ const WEEKS = [
       { id: 'w2-calls', t: 'Set up FaceTime calls on the iPads: Always Allowed, family contacts only, then test a call after the budget runs out (Scripts: Video check-ins)', when: 'Before Monday' },
       { id: 'w2-rushhour', t: 'KIV: take him to a shop to look at Rush Hour, the one-player car puzzle. If he likes it, buy it and add it to his Yes list and Yes box', when: 'This week' },
       { id: 'w2-job', t: 'Give your daughter one real household job, and let natural consequences happen', when: 'This week' },
+      { id: 'w2-iphone-a', t: 'Set up her iPhone, your part (40 min): fresh setup on her own Apple Account, ScreenCoach, contact limits and restrictions, Messages, Find My and scam filters. Keep it with you until handover (Scripts: Her iPhone setup)', when: 'This weekend' },
       { id: 'w2-weekplan', t: 'First Sunday plan with your daughter (10 min): print a fresh week planner, you fill in the Fixed column, she fills in the rest and puts it on the fridge. Ask, don\'t decide', when: 'Sunday' },
       { id: 'w2-review', t: 'Sunday review', when: 'Sunday' }
     ] },
@@ -171,14 +172,14 @@ const WEEKS = [
       { id: 'w3-studio2', t: 'Roblox Studio session 2: his first obby. Jump platforms and a finish pad; test, adjust the gaps, test again', when: 'Weekend' },
       { id: 'w3-coop', t: 'Try a co-op split-clue puzzle on Saturday', when: 'Saturday' },
       { id: 'w3-phone3', t: 'Phone talk 3 (15 min): she rewrites her phone rules, part one: every day, safety and scams, group chats', when: 'Wednesday' },
-      { id: 'w3-phone4', t: 'Phone talk 4 (30 min): finish the rules, set up the phone together (Screen Time, storage settings, Screen Coach), write the agreed-on date', when: 'Saturday' },
+      { id: 'w3-phone4', t: 'Phone talk 4 (30 min): finish the rules, then she sets up her iPhone with you: her passcode and Face ID, wallpaper, keep-track plan, first app requests. Write the agreed handover date (Scripts: Phone talk 4)', when: 'Saturday' },
       { id: 'w3-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week on a fresh planner', when: 'Sunday' },
       { id: 'w3-review', t: 'Sunday review', when: 'Sunday' }
     ] },
   { n: 4, title: 'Short video down to 30', budget: 180, short: 30,
     goal: 'Third cut. Short video is the hardest habit; expect pushback this week and hold steady.',
     items: [
-      { id: 'w4-handover', t: 'Hand over the phone at Level 1, if the house rules are holding (if not, push back a week). It shares her daily budget with her iPad', when: 'Monday' },
+      { id: 'w4-handover', t: 'Hand over the phone at Level 1, if the house rules are holding (if not, push back a week). It shares her daily budget with her iPad. Day 1 test: once her budget runs out, FaceTime her and message the family group; both should get through', when: 'Monday' },
       { id: 'w4-reports', t: 'Compare the Screen Time / Family Link reports with your log', when: 'Midweek' },
       { id: 'w4-studio3', t: 'Roblox Studio session 3: first script, the lava block (code in the Scripts tab). He types it', when: 'Weekend' },
       { id: 'w4-ask', t: 'Ask each child what is hardest about the budget, and change one thing with them', when: 'This week' },
@@ -252,8 +253,18 @@ const SCRIPTS = [
     steps: ['Good news first: "Your phone is coming this December. And you are going to choose it." Pause and let her react.', 'Budget: "We pay up to the budget for the phone. The case, screen protector and anything above, you pay. If your pick costs less, what should happen to the leftover?" She suggests first; write it on the line together.', 'The pass test, the one part you explain: "iPhone or Android is your choice, but every phone must pass all 5. It will have the same controls as your iPad: same daily budget, different screen. That is how every first phone starts in our house. Show you can handle it and you get more freedom, step by step."', 'How it works: "Six parts, any order, your own speed. Tick each one. Finish early, talk early. Latest is next Saturday. After we buy, we write your phone rules together and set it up. Then it is yours, around mid-December."', 'Where it lives: "Where should this live so it does not go missing? The fridge clipboard?" Let her put it there. Quietly take a photo as a backup.', 'End with: "What questions do you have?" Answer briefly, then stop.'],
     say: ['Pushback on the controls: "That is the deal for everyone at the start. We will talk about levels when we write the rules."', 'Back in 30 minutes saying done: "Fast! Show me your top phone. Does it pass all 5?" If she cannot say, send her back to that one part: "Find out that one, then we talk."', 'Asked why the keep-track part is there: "Everyone needs a plan for their phone. I have one too."'],
     avoid: ['Any mention of losing things before', 'A lecture about responsibility; the sheet does that job', 'Pushing your own pick', 'Adding "and remember to..." at the end', 'Doing it right after screen time ends, or when she is tired'] },
+  { t: 'Her iPhone setup (your part)', when: 'About 40 minutes, on your own, before she sees the phone',
+    stepsLabel: 'Steps',
+    steps: ['Have ready: her Apple Account email and password, the password of the account that runs the kids’ family group, her SIM or eSIM, and Wi-Fi.', 'Setup: choose Set Up Without Another Device, so it is not a copy of her iPad. Sign in with her child Apple Account. Use a temporary passcode. Do not transfer apps and data.', 'ScreenCoach: install the child app and add the phone to her profile. Allow Family Controls (it asks for the family-group account password) and Location: Always. Always Allowed: Phone, Messages, FaceTime, Maps. Check one daily budget covers the phone and the iPad together.', 'Screen Time, from the account that runs the kids’ family group (no time limits; ScreenCoach does those): Communication Limits contacts only, Communication Safety on, App Store 12+, Ask to Buy on, Limit Adult Websites, and do not allow changes to Passcode, Account or Location Services. Set a Screen Time passcode only parents know.', 'Messages and FaceTime: under Send & Receive, tick her number and her email. Start new conversations from her email, so the family group thread carries over. Send a test message to the family group.', 'Safety: Find My iPhone and Send Last Location on. Find My → Share My Location with both parents. Emergency SOS contacts and Medical ID. Silence Unknown Callers, Filter Unknown Senders, and ScamShield with SMS and call filtering.', 'Leave the home screen almost empty: built-in apps, a bus app, ScamShield, ScreenCoach. Everything else she asks for later.'],
+    say: ['Her personal bits (passcode, Face ID, wallpaper, first apps) wait for Phone talk 4, so it still feels like her phone.', 'Until handover the phone stays with you, and it charges outside her bedroom like every other device.'],
+    avoid: ['Copying her iPad onto the phone', 'Apple time limits on top of ScreenCoach: two timers fighting', 'Telling her the Screen Time passcode', 'Installing apps she has not asked for'] },
+  { t: 'Phone talk 4: setting up her iPhone together', when: 'About 30 minutes, the Saturday before handover',
+    stepsLabel: 'Steps',
+    steps: ['Finish the phone rules first: the levels, and what earns the next one.', 'She sets her own 6-digit passcode and Face ID. The Level 1 deal: she tells you the passcode.', 'She picks the wallpaper, the ringtone, and a case colour she would spot quickly on a table.', 'Go through her keep-track plan from the research sheet: where the phone lives at home, and her doorway check.', 'First app requests go through Ask to Buy. Talk each one through; class group chats are the likely first ask.', 'Write the handover date on her rules sheet. She keeps the sheet; you keep a photo.'],
+    say: ['"It is your phone. These settings are how every first phone starts in our house."', 'Asked for an app: "Tell me what you would use it for, and what could go wrong." If you are unsure, decide later, together.'],
+    avoid: ['Doing the setup for her while she watches', 'Reading every setting aloud', 'A yes or no to every app on the spot'] },
   { t: 'Video check-ins from work', when: 'FaceTime on the iPad, over home Wi-Fi',
-    steps: ['iPad: Settings → FaceTime → on, signed in with the child’s Apple Account. Save that email in your Contacts under their name.', 'Your iPhone: Settings → Screen Time → [child] → Always Allowed → add FaceTime, so calls still ring when the budget or Downtime has blocked everything else.', 'Your iPhone: Screen Time → [child] → Communication Limits → Contacts only, during screen time and Downtime. Add only family. Turn on managing their contacts.', 'Test from both parents’ phones: once during play time, once after the budget has run out.', 'Spare iPad on the desk: sign in with his Apple Account, on a stand that tilts down so he can show a worksheet.'],
+    steps: ['iPad: Settings → FaceTime → on, signed in with the child’s Apple Account. Save that email in your Contacts under their name.', 'ScreenCoach on each iPad: put FaceTime and Messages in Always Allowed, so calls still ring when the budget has run out.', 'From the account that runs the kids’ family group: Screen Time → [child] → Communication Limits → Contacts only. Add only family, including both parents’ own phone numbers. Turn on managing their contacts.', 'Test from both parents’ phones: once during play time, once after the budget has run out.', 'Spare iPad on the desk: sign in with his Apple Account, on a stand that tilts down so he can show a worksheet.'],
     say: ['Fixed times, agreed with them: for example the start of the daily pack and mid-afternoon. 5 minutes is enough.', 'Mostly good news: "Show me what you finished."', 'With her: try a 20-minute call where you both just work quietly. Company helps her get started.', 'The adult at home is in charge. You back them up: "Papa says work first."', 'Home alone: the check-in call is not optional. Call at the start, and agree a time to report back.'],
     avoid: ['Surprise calls, drop-in or auto-answer', 'Calling only to scold', 'Overruling the adult at home on the call', 'Camera on outside call times, or in a bedroom', 'Leaving one child in charge of the other'] },
   { t: 'TikTok and the 13+ rule', when: 'Checking her account age',
