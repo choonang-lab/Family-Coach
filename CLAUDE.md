@@ -1,7 +1,8 @@
 # CLAUDE.md: Family Coach
 
-A private parenting-coach PWA: a 60-second daily log, the 6-week screen-time taper plan with weekly checklists,
-a Sunday review with pre-agreed tripwires and trends, and in-the-moment scripts. Single-file vanilla
+A private parenting-coach PWA: optional one-tap moments on Today (win, meltdown, rule slipped) plus up to 3 checklist
+items due now, a 5-minute Sunday check-in that feeds pre-agreed tripwires and a weekly Progress view (v20, 5 Dec 2026:
+the 20-input daily log was dropped because it was not being used), the 6-week taper plan, and in-the-moment scripts. Single-file vanilla
 HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, no dependencies.
 
 ## Privacy: this repo is PUBLIC (GitHub Pages on a free plan)
@@ -22,7 +23,10 @@ HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, n
    localStorage. Clear it afterwards.
 4. **Data shape is append-friendly:** `days[YYYY-MM-DD] = {rules:{meals,charge,bed,adults}, kids:{<id>:{screen(min), short(min), pack, melt, win}}}`;
    `checks[itemId] = date`; `custom[week] = [{id,t}]`; `targets[week] = {budget, short}` (minutes);
-   `reviews[week] = {worked, slipped, change, decision, at, kids:{<id>:{happened, next}}}`.
+   `reviews[week] = {worked, slipped, change, decision, at, rules, adults ('most'|'some'|'rarely'),
+   kids:{<id>:{screen, short (avg min a day, from ScreenCoach weekly), pack (0-5), own (0-5), commit, win, next, happened}}}`.
+   From v20 the Sunday check-in is the source of weekly figures; `wkData(n)` falls back to old daily `days` logs.
+   Daily `days[..].kids[id]` now only gets `win` (text), `melt` and `slip` (tap counts).
    `commits[<kidId>|'us'] = [{t, from}]` is a history (latest `from` <= date applies; `t:''` ends it);
    the daily tick is `kids[id].commit` / `rules.us`.
    `words[<kidId>][<word>] = {s:'new'|'shaky'|'known', at, first}` (reading-word tracker, Chinese and English told apart by script, English lowercased; filled by pasting an
