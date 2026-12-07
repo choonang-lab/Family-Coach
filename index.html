@@ -130,7 +130,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v21';
+const BUILD = 'v22';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -188,7 +188,7 @@ const WEEKS = [
       { id: 'w3-yes', t: 'Do one new Yes-list activity together', when: 'This week' },
       { id: 'w3-praise', t: 'Aim for 3 specific effort praises a day per child (Scripts tab)', when: 'Daily' },
       { id: 'w3-triplep', t: 'Look for a Triple P Level 2 seminar (Raising resilient children, 7 to 12 track)', when: 'This week' },
-      { id: 'w3-studio2', t: 'Roblox Studio session 2: his first obby. Jump platforms and a finish pad; test, adjust the gaps, test again', when: 'Weekend' },
+      { id: 'w3-studio2', t: 'Roblox Build session 1 (45 min, inside his budget), Game Designer sheet 1: he plans on paper first, then types his own prompt into Build and checks what it made (Scripts: Roblox Build with him)', when: 'Weekend' },
       { id: 'w3-coop', t: 'Try a co-op split-clue puzzle on Saturday', when: 'Saturday' },
       { id: 'w3-phone3', t: 'Phone check-in (10 min): what is working, and which rule is hardest? Change one rule together if needed', when: 'Wednesday' },
       { id: 'w3-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week, on paper or in her Calendar', when: 'Sunday' },
@@ -198,7 +198,7 @@ const WEEKS = [
     goal: 'Third cut. Short video is the hardest habit; expect pushback this week and hold steady.',
     items: [
       { id: 'w4-reports', t: 'Compare the Screen Time / Family Link reports with your log', when: 'Midweek' },
-      { id: 'w4-studio3', t: 'Roblox Studio session 3: first script, the lava block (code in the Scripts tab). He types it', when: 'Weekend' },
+      { id: 'w4-studio3', t: 'Roblox Build session 2, Game Designer sheet 2: he plays his game 3 times, fixes ONE thing, then tests again', when: 'Weekend' },
       { id: 'w4-ask', t: 'Ask each child what is hardest about the budget, and change one thing with them', when: 'This week' },
       { id: 'w4-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week, on paper or in her Calendar', when: 'Sunday' },
       { id: 'w4-review', t: 'Sunday review', when: 'Sunday' }
@@ -207,7 +207,7 @@ const WEEKS = [
     goal: 'Close to the guideline (under 2 hours of recreational screens). Plan ahead for the holiday days.',
     items: [
       { id: 'w5-xmas', t: 'Plan the Christmas days: what happens on screen-heavy family days, new phone included', when: 'Monday' },
-      { id: 'w5-studio4', t: 'Roblox Studio session 4: a playtester (his sister or a friend) plays his game while he watches', when: 'Weekend' },
+      { id: 'w5-studio4', t: 'Roblox Build session 3, Playtest Day (sheet 3): his sister or a friend plays while he watches without helping, then he makes one last fix', when: 'Weekend' },
       { id: 'w5-sec1', t: 'Register for the Transition to Sec 1 parent seminar (likely January)', when: 'This week' },
       { id: 'w5-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week, on paper or in her Calendar', when: 'Sunday' },
       { id: 'w5-review', t: 'Sunday review', when: 'Sunday' }
@@ -262,10 +262,9 @@ const SCRIPTS = [
   { t: 'After a quarrel', when: 'Once both of you have calmed down',
     say: ['Go first: "I got frustrated just now. That was not fair. Can we try again?"', 'Keep it short. The repair matters more than winning the point.', 'Then solve the problem together, as in the meltdown card: their side first, then yours.'],
     avoid: ['Waiting for the child to apologise first', 'Re-opening the whole argument'] },
-  { t: 'Roblox Studio with him', when: 'The weekly 45-minute session on the Mac',
-    say: ['He has the mouse. You only give directions, even when it is slow.', 'Mistakes are cheap: Cmd+Z undoes anything, and he saves every 10 minutes.', 'Stuck? Try these: undo; check the part is Anchored; look it up together on the Creator Hub.', 'Stop while something works, not halfway through fixing a bug.', 'Praise how he worked: "You tested that jump five times until it worked. That is how real game designers work."'],
-    avoid: ['Taking the mouse to fix it yourself', 'Free models from strangers in the Toolbox', 'Making the game public', 'Extra Studio time outside his budget'],
-    code: 'local lava = script.Parent\nlava.Touched:Connect(function(hit)\n    local humanoid = hit.Parent:FindFirstChild("Humanoid")\n    if humanoid then\n        humanoid.Health = 0\n    end\nend)' },
+  { t: 'Roblox Build with him', when: 'The weekly 45-minute session, with that week\'s Game Designer sheet',
+    say: ['Sheet first: the device stays face down until his plan (Part A) is filled in.', 'He types the prompt himself, copied from the sheet. You read the sheet with him; the device stays in his hands.', 'When Build gets it wrong, that is the lesson: "What did you ask for? How could you say it more clearly?"', 'A line is hard to write? He says it first, then writes what he said. Spelling does not matter on these sheets.', 'Stop at 45 minutes, with a 5-minute warning.', 'Praise the thinking, not the graphics: "You tested it three times and found the unfair jump. That is what real game designers do."'],
+    avoid: ['Taking the device to fix it yourself', 'Publishing the game or sharing the playtest link outside the family', 'Real names, school or photos in the game or the prompt', 'Extra Build time outside his budget'] },
   { t: 'Phone talk 1: handing over the research sheet', when: 'About 10 minutes, a calm moment, side by side',
     stepsLabel: 'Steps',
     steps: ['Good news first: "Your phone is coming this December. And you are going to choose it." Pause and let her react.', 'Budget: "We pay up to the budget for the phone. The case, screen protector and anything above, you pay. If your pick costs less, what should happen to the leftover?" She suggests first; write it on the line together.', 'The pass test, the one part you explain: "iPhone or Android is your choice, but every phone must pass all 5. It will have the same controls as your iPad: same daily budget, different screen. That is how every first phone starts in our house. Show you can handle it and you get more freedom, step by step."', 'How it works: "Six parts, any order, your own speed. Tick each one. Finish early, talk early. Latest is next Saturday. After we buy, we write your phone rules together and set it up. Then it is yours, around mid-December."', 'Where it lives: "Where should this live so it does not go missing? The fridge clipboard?" Let her put it there. Quietly take a photo as a backup.', 'End with: "What questions do you have?" Answer briefly, then stop.'],
