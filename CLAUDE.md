@@ -3,7 +3,13 @@
 A private parenting-coach PWA. **Purpose since v25 (12 Dec 2026): habits the kids keep for themselves, more than screen
 minutes.** A habit = a cue + one action; one is built at a time (Plan, Habits) and counts as held after `HOLD_WEEKS` (3) weeks
 of "most days" in the Sunday check-in. Screen time is optional in the check-in (holiday minutes are not a fair test), and
-budget tripwires no longer fire. The check-in runs every week with no end date. Earlier shape: optional one-tap moments on Today (win, meltdown, rule slipped) plus up to 3 checklist
+budget tripwires no longer fire. The check-in runs every week with no end date.
+**v26 (12 Dec 2026):** the screen-time cut items carry `park: true` and are hidden unless `settings.taper` is set (no UI;
+turn on in a release if the term rules bring the budget back); daily one-tap moments removed; commitments folded into
+Habits (a habit may have `who` = a kid id; one 'building' per person); the Sunday talk with the partner IS the check-in
+(one 'What we agreed' box = `reviews[w].decision`); reading words and mistake chats sit behind a 'Tools' link.
+The GitHub backup also carries `todo` (open checklist items: n, t, when + start/go/weeks) for the Today hub, which reads
+it read-only with its own token; a new BUILD marks the data dirty once so the list refreshes. Earlier shape: optional one-tap moments on Today (win, meltdown, rule slipped) plus up to 3 checklist
 items due now, a 5-minute Sunday check-in that feeds pre-agreed tripwires and a weekly Progress view (v20, 5 Dec 2026:
 the 20-input daily log was dropped because it was not being used), the 6-week taper plan, and in-the-moment scripts. Single-file vanilla
 HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, no dependencies.

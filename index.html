@@ -131,7 +131,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v25';
+const BUILD = 'v26';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -162,14 +162,14 @@ const WEEKS = [
       { id: 'w2-phone1', t: 'Phone talk 1 (10 min): her phone is coming in December. Hand her the research sheet, go through the budget and the pass test (explain the parental-controls one), and agree where any leftover goes. She works at her own speed; finish early, talk early. Same daily budget, different screen (Scripts: Phone talk 1)', when: 'Friday' },
       { id: 'w1-review', t: 'Sunday review with your wife (Review tab)', when: 'Sunday' }
     ] },
-  { n: 2, title: 'Start the budget', budget: 300, short: 60,
-    goal: 'First cut. Each child gets a daily budget they control, with a separate cap on short videos.',
+  { n: 2, title: 'Phone and routines', budget: 300, short: 60,
+    goal: 'Her phone arrives, the routines settle, and each child picks a habit of their own.',
     items: [
-      { id: 'w2-show', t: 'Show each child their own baseline and the new budget (never side by side)', when: 'Monday' },
-      { id: 'w2-limits', t: 'Set the daily limits in Screen Time / Family Link and Roblox', when: 'Monday' },
-      { id: 'w2-short', t: 'Set the short-video cap, or move short videos to the shared TV or tablet only', when: 'Monday' },
-      { id: 'w2-plan', t: 'Let each child plan how to spend their budget', when: 'Monday' },
-      { id: 'w2-commit', t: 'Each child picks one commitment from the ideas, and we pick one too (Plan tab)', when: 'Once the house rules hold' },
+      { id: 'w2-show', park: true, t: 'Show each child their own baseline and the new budget (never side by side)', when: 'Monday' },
+      { id: 'w2-limits', park: true, t: 'Set the daily limits in Screen Time / Family Link and Roblox', when: 'Monday' },
+      { id: 'w2-short', park: true, t: 'Set the short-video cap, or move short videos to the shared TV or tablet only', when: 'Monday' },
+      { id: 'w2-plan', park: true, t: 'Let each child plan how to spend their budget', when: 'Monday' },
+      { id: 'w2-commit', t: 'Each child picks one habit of their own (Plan, Habits). They choose it; you agree to it', when: 'Once the house rules hold' },
       { id: 'w2-phone2', t: 'Phone talk 2 (15 min): she pitches her pick from the research sheet (sooner if she finishes early). Decide together and buy from a shop with a return window', when: 'By Saturday' },
       { id: 'w2-own', t: 'Your daughter plans her own week from December', when: 'Monday' },
       { id: 'w2-studio-setup', t: 'Set up Roblox Studio on the Mac: his own account, a mouse with a scroll wheel, games kept private, no Toolbox free models from strangers', when: 'Before the weekend' },
@@ -183,8 +183,8 @@ const WEEKS = [
       { id: 'w2-weekplan', t: 'First Sunday plan with your daughter (10 min): print a fresh week planner, you fill in the Fixed column, she fills in the rest and puts it on the fridge. Ask, don\'t decide', when: 'Sunday' },
       { id: 'w2-review', t: 'Sunday review', when: 'Sunday' }
     ] },
-  { n: 3, title: 'Tighten', budget: 240, short: 45,
-    goal: 'Second cut. Fill the freed time with Yes-list activities, ideally with one of you.',
+  { n: 3, title: 'Fill the time', budget: 240, short: 45,
+    goal: 'Fill holiday time with Yes-list activities, ideally with one of you.',
     items: [
       { id: 'w3-yes', t: 'Do one new Yes-list activity together', when: 'This week' },
       { id: 'w3-praise', t: 'Aim for 3 specific effort praises a day per child (Scripts tab)', when: 'Daily' },
@@ -195,17 +195,17 @@ const WEEKS = [
       { id: 'w3-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week, on paper or in her Calendar', when: 'Sunday' },
       { id: 'w3-review', t: 'Sunday review', when: 'Sunday' }
     ] },
-  { n: 4, title: 'Short video down to 30', budget: 180, short: 30,
-    goal: 'Third cut. Short video is the hardest habit; expect pushback this week and hold steady.',
+  { n: 4, title: 'Hold steady', budget: 180, short: 30,
+    goal: 'Keep the habits steady. Expect some pushback; hold calmly.',
     items: [
-      { id: 'w4-reports', t: 'Compare the Screen Time / Family Link reports with your log', when: 'Midweek' },
+      { id: 'w4-reports', park: true, t: 'Compare the Screen Time / Family Link reports with your log', when: 'Midweek' },
       { id: 'w4-studio3', t: 'Roblox Build session 2, Game Designer sheet 2: he plays his game 3 times, fixes ONE thing, then tests again', when: 'Weekend' },
-      { id: 'w4-ask', t: 'Ask each child what is hardest about the budget, and change one thing with them', when: 'This week' },
+      { id: 'w4-ask', park: true, t: 'Ask each child what is hardest about the budget, and change one thing with them', when: 'This week' },
       { id: 'w4-weekplan', t: 'Her Sunday plan (10 min): she does the Sunday check and her started-on-my-own score, then plans next week, on paper or in her Calendar', when: 'Sunday' },
       { id: 'w4-review', t: 'Sunday review', when: 'Sunday' }
     ] },
-  { n: 5, title: 'Near the target', budget: 150, short: 30,
-    goal: 'Close to the guideline (under 2 hours of recreational screens). Plan ahead for the holiday days.',
+  { n: 5, title: 'Plan the holidays', budget: 150, short: 30,
+    goal: 'Plan the Christmas days and the run-up to school.',
     items: [
       { id: 'w5-xmas', t: 'Plan the Christmas days: what happens on screen-heavy family days, new phone included', when: 'Monday' },
       { id: 'w5-studio4', t: 'Roblox Build session 3, Playtest Day (sheet 3): his sister or a friend plays while he watches without helping, then he makes one last fix', when: 'Weekend' },
@@ -379,7 +379,10 @@ function kids() { return D.settings.kids; }
 function habits(st) { return (D.habits || []).filter((h) => h.s === st); }
 function tracked() { return (D.habits || []).filter((h) => h.s === 'held' || h.s === 'building'); }
 function building() { return habits('building')[0] || null; }
-function hShort(h) { return h.t.split(':')[0]; }
+function buildingAll() { return habits('building'); }
+function hShort(h) { const k = h.who ? kids().find((q) => q.id === h.who) : null; return h.t.split(':')[0] + (k ? ' (' + k.name + ')' : ''); }
+function hWho(h) { const k = h.who ? kids().find((q) => q.id === h.who) : null; return k ? k.name : ''; }
+function buildingFor(who) { return habits('building').find((h) => (h.who || '') === (who || '')) || null; }
 const LRANK = { most: 0, some: 1, rarely: 2 };
 function worstLvl(vals) { let w = null; vals.forEach((v) => { if (LRANK[v] != null && (w == null || LRANK[v] > LRANK[w])) w = v; }); return w; }
 function habitRun(id, upto) { if (!((D.reviews[upto] || {}).habits || {})[id]) upto--; let c = 0; for (let w = upto; w >= 1; w--) { if (((D.reviews[w] || {}).habits || {})[id] === 'most') c++; else break; } return c; }
@@ -423,7 +426,7 @@ function budgetFor(id, s) {
   if (bl != null && bl < b) b = bl; // never raise a child above their own baseline
   return b + (isWeekend(s) ? (Number(D.settings.weekendExtra) || 0) : 0);
 }
-function itemsFor(n) { return wk(n).items.concat((D.custom[n] || []).map((c) => ({ id: c.id, t: c.t, when: 'Added' }))); }
+function itemsFor(n) { return wk(n).items.filter((i) => !i.park || D.settings.taper).concat((D.custom[n] || []).map((c) => ({ id: c.id, t: c.t, when: 'Added' }))); }
 
 /* ---------- Week stats, tripwires, recommendation ---------- */
 function weekStats(n) {
@@ -498,26 +501,23 @@ function tripwires(n) {
     const o = W.kids[k.id], nm = k.name;
     add('pack-' + k.id, o.pack != null && o.pack <= 2, nm + ': daily pack done on 2 or fewer days',
       'Make the pack shorter or easier, and check the order is "first this, then screens".', o.pack == null ? 'not in yet' : o.pack + ' of 5');
-    const pm = P ? P.kids[k.id].melt : null, p2m = P2 ? P2.kids[k.id].melt : null;
-    add('melt-' + k.id, (P && P2 && o.melt > pm && pm > p2m) || o.melt >= 5, nm + ': meltdowns rising 2 weeks running, or 5+ in a week',
-      'Note what came right before each one (hunger, tiredness, a screen ending). If it keeps rising once school starts, talk to the form teacher or school counsellor.', o.melt + ' this week');
     if (o.commit) add('commit-' + k.id, low(o.commit), nm + ': commitment kept only some days, or rarely',
       'Make it smaller, together with ' + nm + '. Not a punishment: a commitment that is too big teaches failing, not follow-through.', lvlName(o.commit));
   });
   return { data: W, list };
 }
 function recommendation(n) {
-  const tw = tripwires(n), W = tw.data, b = building(), low = (v) => v === 'some' || v === 'rarely';
+  const tw = tripwires(n), W = tw.data, low = (v) => v === 'some' || v === 'rarely';
   if (!W.any) return { tone: 'info', text: 'Fill in the Sunday check-in first. The suggestion is worked out from it.' };
   if (low(W.adults)) return { tone: 'warn', text: 'Reset between the two of you first: the habits apply to everyone, and the kids copy what you do.' };
   const slip = habits('held').filter((h) => low(W.habits[h.id]));
   if (slip.length) return { tone: 'warn', text: hShort(slip[0]) + ' slipped. Add nothing new next week. Go back to its cue (' + slip[0].cue + '): same moment, said once, calmly.' };
-  if (b) {
-    const v = W.habits[b.id], run = habitRun(b.id, n);
-    if (low(v)) return { tone: 'warn', text: hShort(b) + ' is not holding yet. Make it smaller or easier and keep the cue (' + b.cue + '). Nothing else new until it holds.' };
-    if (run >= HOLD_WEEKS) return { tone: 'good', text: hShort(b) + ' has held ' + run + ' weeks running. Mark it held (Plan, Habits), then pick the next one with them.' };
-    if (v === 'most') return { tone: 'good', text: hShort(b) + ': ' + run + ' of ' + HOLD_WEEKS + ' weeks held. Keep going, and praise the doing. Nothing else new yet.' };
-    return { tone: 'info', text: 'Rate ' + hShort(b) + ' in the check-in above.' };
+  const bs = buildingAll();
+  if (bs.length) {
+    const lowB = bs.find((x) => low(W.habits[x.id])); if (lowB) return { tone: 'warn', text: hShort(lowB) + ' is not holding yet. Make it smaller or easier and keep the cue (' + lowB.cue + '). Nothing else new until it holds.' };
+    const done = bs.find((x) => habitRun(x.id, n) >= HOLD_WEEKS); if (done) return { tone: 'good', text: hShort(done) + ' has held ' + habitRun(done.id, n) + ' weeks running. Mark it held (Plan, Habits), then pick the next one with them.' };
+    const un = bs.find((x) => !W.habits[x.id]); if (un) return { tone: 'info', text: 'Rate ' + hShort(un) + ' in the check-in above.' };
+    return { tone: 'good', text: bs.map((x) => hShort(x) + ': ' + habitRun(x.id, n) + ' of ' + HOLD_WEEKS + ' weeks held').join(' · ') + '. Keep going, and praise the doing. Nothing else new yet.' };
   }
   return { tone: 'good', text: 'The habits are holding. When you are ready, pick one next habit with them (Plan, Habits), ideally at a fresh start such as the first week of term. Until then, fill the time rather than cut it: one off-screen anchor a day, their pick.' };
 }
@@ -575,7 +575,7 @@ function progressMini() {
     const pk = latestWeek(k.id, cur, 'pack'), pl = latestWeek(k.id, cur, 'planN'), wins = wkData(cur).kids[k.id].wins.length, parts = [];
     if (pk) parts.push('pack ' + pk[1] + ' of 5');
     if (pl) { const pd0 = wkData(pl[0]).kids[k.id].planDone; parts.push('plan ' + (pd0 == null ? '?' : pd0) + '/' + pl[1]); }
-    parts.push(wins + (wins === 1 ? ' win' : ' wins') + ' this week');
+    if (!parts.length) parts.push('nothing in yet');
     rows += '<div class="prog"><b>' + esc(k.name) + '</b><span class="mute">' + parts.join(' · ') + '</span></div>';
   });
   return '<div class="card"><div class="ch">Progress <button class="btn sm ghost" data-act="tab" data-v="review">See trends</button></div>' + rows + '<div class="when" style="padding-top:6px">Each child against their own past only.</div></div>';
@@ -591,10 +591,10 @@ function vToday() {
     h += '<div class="card"><div class="kicker">Before the start</div><div class="h2">House rules start ' + nice(goDate()) + '</div><div class="mute">Setup day is ' + nice(addDays(goDate(), -1)) + ', with the kids, using the checklist below. From ' + nice(goDate()) + ' the rules run for everyone and you log each evening.</div></div>';
   } else {
     const tg = tgt(n), w = wk(n);
-    const hb = building(), held = habits('held');
+    const hbs = buildingAll(), held = habits('held');
     h += '<div class="card"><div class="kicker">Week ' + n + (n > WEEKS.length ? ' · after the 6-week plan' : '') + '</div><div class="h2">' + esc(n > WEEKS.length ? 'Habits' : w.title) + '</div><div class="mute small">' +
       (held.length ? 'Held: ' + held.map((x) => esc(hShort(x))).join(' · ') : 'No habits marked held yet (Plan, Habits).') +
-      (hb ? '<br>Building: ' + esc(hShort(hb)) + ' · cue: ' + esc(hb.cue) : '') + '</div></div>';
+      (hbs.length ? '<br>Building: ' + hbs.map((x) => esc(hShort(x)) + ' (cue: ' + esc(x.cue) + ')').join(' · ') : '') + '</div></div>';
   }
 
   // This week's checklist: only what is due now, at most 3
@@ -622,26 +622,8 @@ function vToday() {
     // Sunday check-in prompt (Sat, Sun, and Monday for the week just gone)
     const g = pd(t).getDay(), cw = g === 1 ? weekNo(t) - 1 : weekNo(t);
     if (s === t && (g === 0 || g === 6 || g === 1) && cw >= 1 && !wkData(cw).done)
-      h += '<div class="note info" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Sunday check-in, 5 minutes.</b> Week ' + cw + ': habits held, pack days, her week plan, one win each.</div><button class="btn sm" data-act="gocheck" data-v="' + cw + '">Start</button></div>';
+      h += '<div class="note info" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Sunday check-in with ' + esc(partner()) + ', 10 minutes.</b> Week ' + cw + ': habits held, pack days, her week plan, one win each, one change agreed.</div><button class="btn sm" data-act="gocheck" data-v="' + cw + '">Start</button></div>';
   }
-
-  // One-tap moments: optional, a quiet day needs nothing
-  h += '<div class="card"><div class="ch">' + (s === t ? 'Anything to note?' : 'Moments on ' + nice(s)) + '</div><div class="when">Optional. Tap only when something happens; a quiet day needs nothing.</div>';
-  kids().forEach((k) => {
-    const v = (x.kids && x.kids[k.id]) || {}, melt = isNum(v.melt) ? v.melt : 0, slip = isNum(v.slip) ? v.slip : 0;
-    h += '<div class="row" style="display:block"><div class="q" style="margin:0 0 6px">' + esc(k.name) + '</div><div class="moments">' +
-      '<button class="btn ghost" data-act="mwin" data-k="' + k.id + '">Win</button>' +
-      '<button class="btn ghost" data-act="mtap" data-k="' + k.id + '" data-v="melt">Meltdown</button>' +
-      '<button class="btn ghost" data-act="mtap" data-k="' + k.id + '" data-v="slip">Habit slipped</button></div>';
-    const tl = [];
-    if (v.win && winOpen !== k.id) tl.push('<span class="chip good" data-act="mwin" data-k="' + k.id + '">Win: ' + esc(v.win) + '</span>');
-    if (melt) tl.push('<span class="chip bad" data-act="mdec" data-k="' + k.id + '" data-v="melt">' + melt + (melt === 1 ? ' meltdown' : ' meltdowns') + ' · undo</span>');
-    if (slip) tl.push('<span class="chip warn" data-act="mdec" data-k="' + k.id + '" data-v="slip">' + slip + (slip === 1 ? ' slip' : ' slips') + ' · undo</span>');
-    if (tl.length) h += '<div class="tally">' + tl.join('') + '</div>';
-    if (winOpen === k.id) h += '<div style="padding-top:8px"><input class="txt" type="text" maxlength="200" id="win-' + k.id + '" placeholder="What went well? A few words" data-act="win" data-k="' + k.id + '" value="' + esc(v.win || '') + '" enterkeyhint="done"></div>';
-    h += '</div>';
-  });
-  h += '</div>';
 
   if (!pre) h += progressMini();
   h += '<div class="build">Saves on this phone as you tap. <span id="syncline">' + syncLine() + '</span></div>';
@@ -650,15 +632,14 @@ function vToday() {
 
 function vPlan() {
   const cur = weekNo(todayStr());
-  let h = '<div class="note info">The goal is habits they keep for themselves, more than screen minutes. Screens only fall when something else fills the time, so holiday minutes are not a fair test; judge them in term time.</div>';
+  let h = '<div class="note info">The goal is habits they keep for themselves, more than screen minutes. The screen-time cuts are parked for the holidays (screens only fall when something else fills the time); decide term rules in Week 6.</div>';
   h += vHabits();
-  h += vCommits();
   WEEKS.forEach((w) => {
     const dates = weekDates(w.n), its = itemsFor(w.n), done = its.filter((i) => D.checks[i.id]).length, t = tgt(w.n);
     const open = w.n === Math.max(1, Math.min(cur, WEEKS.length));
     h += '<details class="card"' + (open ? ' open' : '') + '><summary><div class="ch"><span>Week ' + w.n + ' · ' + esc(w.title) + '</span><span class="chip ' + (done === its.length ? 'good' : '') + '">' + done + '/' + its.length + '</span></div><div class="when">' + shortD(dates[0]) + ' – ' + shortD(dates[6]) + (w.n === cur ? ' · this week' : '') + '</div></summary>' +
       '<p class="small">' + esc(w.goal) + '</p>';
-    if (w.budget != null) {
+    if (w.budget != null && D.settings.taper) {
       h += '<div class="row"><div class="lbl">Weekday budget</div><div class="inp"><input type="number" inputmode="decimal" step="0.25" min="0" max="12" data-act="tbudget" data-k="' + w.n + '" value="' + +(t.budget / 60).toFixed(2) + '"><span class="mute small">hrs</span></div></div>' +
         '<div class="row"><div class="lbl">Short-video cap</div><div class="inp"><input type="number" inputmode="numeric" step="5" min="0" max="240" data-act="tshort" data-k="' + w.n + '" value="' + t.short + '"><span class="mute small">min</span></div></div>';
     }
@@ -671,16 +652,18 @@ function vPlan() {
 }
 
 function vHabits() {
-  const b = building(), held = habits('held'), ideas = habits('idea');
-  const row = (x, btns, sub) => '<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="small"><b>' + esc(x.t) + '</b></div><div class="when">Cue: ' + esc(x.cue) + (sub ? ' · ' + sub : '') + '</div></div>' + (btns ? '<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">' + btns + '</div>' : '') + '</div>';
+  const bs = buildingAll(), held = habits('held'), ideas = habits('idea');
+  const row = (x, btns, sub) => '<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="small"><b>' + esc(x.t) + '</b>' + (hWho(x) ? ' <span class="chip">' + esc(hWho(x)) + '</span>' : '') + '</div><div class="when">Cue: ' + esc(x.cue) + (sub ? ' · ' + sub : '') + '</div></div>' + (btns ? '<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">' + btns + '</div>' : '') + '</div>';
   const btn = (id, st, label, ghost) => '<button class="btn sm' + (ghost ? ' ghost' : '') + '" data-act="hset" data-k="' + esc(id) + '" data-v="' + st + '">' + label + '</button>';
-  let h = '<details class="card" id="habits" open><summary><div class="ch"><span>Habits</span><span class="chip good">' + held.length + ' held</span></div><div class="when">A habit is a cue (a moment that already happens) plus one action. Build one at a time; it counts as held after ' + HOLD_WEEKS + ' weeks of most days.</div></summary>';
-  h += '<div class="q">Building now</div>' + (b ? row(b, btn(b.id, 'held', 'Mark held') + btn(b.id, 'idea', 'Stop', true), (b.from ? 'since ' + shortD(b.from) + ' · ' : '') + habitRun(b.id, weekNo(todayStr())) + ' of ' + HOLD_WEEKS + ' weeks held') :
+  let h = '<details class="card" id="habits" open><summary><div class="ch"><span>Habits</span><span class="chip good">' + held.length + ' held</span></div><div class="when">A habit is a cue (a moment that already happens) plus one action. Family habits are for everyone; each child can also pick one of their own. Build one at a time per person; it counts as held after ' + HOLD_WEEKS + ' weeks of most days.</div></summary>';
+  h += '<div class="q">Building now</div>' + (bs.length ? bs.map((b) => row(b, btn(b.id, 'held', 'Mark held') + btn(b.id, 'idea', 'Stop', true), (b.from ? 'since ' + shortD(b.from) + ' · ' : '') + habitRun(b.id, weekNo(todayStr())) + ' of ' + HOLD_WEEKS + ' weeks held')).join('') :
     '<div class="small mute" style="padding:4px 0 8px">None. Pick the next one with them from the ideas below, ideally at a fresh start such as the first week of term. Until then, fill the time rather than cut it: one off-screen anchor a day, their pick.</div>');
   h += '<div class="q">Held</div>' + (held.length ? held.map((x) => row(x, btn(x.id, 'idea', 'Not held', true), x.from ? 'held since ' + shortD(x.from) : '')).join('') : '<div class="small mute">None yet.</div>');
-  h += '<div class="q">Ideas</div>' + (ideas.length ? ideas.map((x) => row(x, (b ? '' : btn(x.id, 'building', 'Build next')) + btn(x.id, 'gone', 'Remove', true))).join('') : '<div class="small mute">None.</div>') +
-    (b && ideas.length ? '<div class="when" style="padding-top:6px">Building one already. Mark it held before starting another.</div>' : '');
-  h += '<div class="addrow"><input type="text" maxlength="100" id="hnew-t" placeholder="New idea, e.g. Bag packed the night before"></div><div class="addrow" style="margin-top:6px"><input type="text" maxlength="60" id="hnew-cue" placeholder="Cue: the moment it is tied to"><button class="btn sm ghost" data-act="hadd">Add</button></div>';
+  h += '<div class="q">Ideas</div>' + (ideas.length ? ideas.map((x) => row(x, (buildingFor(x.who) ? '' : btn(x.id, 'building', 'Build next')) + btn(x.id, 'gone', 'Remove', true))).join('') : '<div class="small mute">None.</div>');
+  const ci = COMMIT_IDEAS;
+  h += '<div class="q">Add an idea</div><div class="when">A child\'s own habit works best when they choose it and you agree to it. For example: ' + esc((ci.a || []).slice(0, 1).concat((ci.b || []).slice(1, 2)).join(' · ')) + '</div>' +
+    '<div class="addrow"><select id="hnew-who" style="max-width:38%"><option value="">Everyone</option>' + kids().map((k) => '<option value="' + k.id + '">' + esc(k.name) + '</option>').join('') + '</select><input type="text" maxlength="100" id="hnew-t" placeholder="The habit"></div>' +
+    '<div class="addrow" style="margin-top:6px"><input type="text" maxlength="60" id="hnew-cue" placeholder="Cue: the moment it is tied to"><button class="btn sm ghost" data-act="hadd">Add</button></div>';
   return h + '</details>';
 }
 
@@ -725,7 +708,8 @@ function vCheckin(n, W) {
   const r = D.reviews[n] || {}, slips = kids().reduce((a, k) => a + W.kids[k.id].slip, 0), dates = weekDates(n);
   const wide = (html) => html.replace('class="seg"', 'class="seg wide"');
   const five = (v0) => [0, 1, 2, 3, 4, 5].map((v) => [v, String(v), v >= 4 ? 'good' : v <= 2 && v0 === v ? 'bad' : '']);
-  let h = '<div class="card" id="checkin"><div class="ch">Sunday check-in <span id="ckdone" class="chip ' + (W.done ? 'good' : '') + '">' + (W.done ? 'Done' : '5 minutes') + '</span></div>' +
+  let h = '<div class="card" id="checkin"><div class="ch">Sunday check-in <span id="ckdone" class="chip ' + (W.done ? 'good' : '') + '">' + (W.done ? 'Done' : '10 minutes') + '</span></div>' +
+    '<div class="note info small" style="margin:6px 0 10px">Do it with ' + esc(partner()) + ', after Sunday lunch. The ratings are the talk: what held, what slipped and why, then agree one change at the bottom.</div>' +
     '<div class="q">Habits held this week</div><div class="when">Most days, some days, or rarely.' + (slips ? ' ' + slips + (slips === 1 ? ' slip' : ' slips') + ' tapped this week.' : '') + '</div>' +
     tracked().map((x) => '<div class="row"><div class="lbl">' + esc(hShort(x)) + (x.s === 'building' ? ' <span class="chip">building</span>' : '') + '<div class="when">Cue: ' + esc(x.cue) + '</div></div>' + seg('ckhab', x.id, LVL, W.habits[x.id]) + '</div>').join('') +
     '<div class="row"><div class="lbl">We kept ours too</div>' + seg('ckrules', 'adults', LVL, W.adults) + '</div>';
@@ -751,7 +735,8 @@ function vCheckin(n, W) {
       '<div class="q">One thing to change for ' + esc(k.name) + '</div><input class="txt" type="text" maxlength="200" data-act="ckchange" data-k="' + id + '" value="' + esc(c.next || '') + '">' +
       '</div>';
   });
-  return h + '</div>';
+  return h + '<div class="q">What we agreed</div><textarea data-act="rv" data-k="decision" placeholder="One change for next week, e.g. phones in the bag before we start the car">' + esc(r.decision || '') + '</textarea>' +
+    '<div class="when" id="rvsaved" style="margin-top:6px">' + (r.at ? 'Saved ' + nice(r.at.slice(0, 10)) : 'Saves as you type.') + '</div></div>';
 }
 
 function rvSug(n) {
@@ -779,7 +764,7 @@ function rvRefresh() {
   const n = revWeek || defaultReviewWeek(), a = document.getElementById('rvsug'), b = document.getElementById('rvprog'), c = document.getElementById('ckdone'), W = wkData(n);
   if (a) a.innerHTML = rvSug(n);
   if (b) b.innerHTML = rvProg(weekNo(todayStr()));
-  if (c) { c.className = 'chip ' + (W.done ? 'good' : ''); c.textContent = W.done ? 'Done' : '5 minutes'; }
+  if (c) { c.className = 'chip ' + (W.done ? 'good' : ''); c.textContent = W.done ? 'Done' : '10 minutes'; }
 }
 
 function vReview() {
@@ -793,18 +778,9 @@ function vReview() {
 
   h += '<div id="rvsug">' + rvSug(n) + '</div>';
 
-  // Conversation
-  h += '<div class="card"><div class="ch">Sunday talk with ' + esc(partner()) + '</div><div class="when">10 minutes. Ask first: how did screens end most days? Any meltdowns? One win? Then these.</div>' +
-    '<div class="q">What worked this week?</div><textarea data-act="rv" data-k="worked">' + esc(r.worked || '') + '</textarea>' +
-    '<div class="q">What slipped, and why?</div><textarea data-act="rv" data-k="slipped">' + esc(r.slipped || '') + '</textarea>' +
-    '<div class="q">One change for next week</div><textarea data-act="rv" data-k="change">' + esc(r.change || '') + '</textarea>' +
-    '<div class="q">What we agreed</div><textarea data-act="rv" data-k="decision" placeholder="e.g. Next habit: chargers outside the bedroom, from the first week of term">' + esc(r.decision || '') + '</textarea>' +
-    '<div class="when" id="rvsaved" style="margin-top:6px">' + (r.at ? 'Saved ' + nice(r.at.slice(0, 10)) : 'Saves as you type.') + '</div></div>';
-
   h += '<div id="rvprog">' + rvProg(cur) + '</div>';
 
-  h += vWords();
-  h += vChats();
+  h += '<details id="tools"' + (toolsOpen || chatOpen ? ' open' : '') + '><summary class="small" style="padding:16px 4px 8px;cursor:pointer;color:var(--accent);font-weight:600">Tools: reading words and mistake chats</summary>' + vWords() + vChats() + '</details>';
 
   // Past decisions
   const past = Object.keys(D.reviews).map(Number).filter((w) => D.reviews[w].decision).sort((a, b) => b - a);
@@ -841,7 +817,8 @@ function vWords() {
 }
 /* ---------- Mistake chats (occasional, not part of the daily log) ---------- */
 const OUTCOMES = [['A', 'Misread the axis or label'], ['B', 'Opposites or wording trap'], ['C', 'Rushing, careless'], ['D', 'Scale slip (what each line is worth)'], ['E', 'No running total'], ['F', 'Used memory instead of the data'], ['G', 'Concept gap'], ['H', 'Other']];
-let chatDraft = null, chatOpen = false;
+let chatDraft = null, chatOpen = false, toolsOpen = false;
+document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'tools') toolsOpen = e.target.open; }, true);
 function newDraft() { return { kid: (kids()[0] || {}).id, subject: 'Science', q: '', steps: ['', '', '', ''], wrong: null, out: [], notes: '', at: todayStr() }; }
 function vChats() {
   const d = chatDraft = chatDraft || newDraft(), list = (D.chats || []).slice().sort((a, b) => (b.at || '').localeCompare(a.at || '') || (b.upd || '').localeCompare(a.upd || ''));
@@ -938,7 +915,7 @@ function progTable(id) {
   for (let w = from; w <= N; w++) ws.push(wkData(w).kids[id]);
   const row = (lab, f) => '<tr><td>' + lab + '</td>' + ws.map((o) => '<td>' + f(o) + '</td>').join('') + '</tr>';
   let t = '<tr><th></th>' + ws.map((_, i) => '<th>W' + (from + i) + '</th>').join('') + '</tr>' +
-    row('Pack, of 5', (o) => (o.pack == null ? '–' : o.pack)) + row('Meltdowns', (o) => o.melt) + row('Habit slips', (o) => o.slip);
+    row('Pack, of 5', (o) => (o.pack == null ? '–' : o.pack));
   if (ws.some((o) => o.own != null)) t += row('Own start, of 5', (o) => (o.own == null ? '–' : o.own));
   if (ws.some((o) => o.planN != null)) t += row('Plan done', (o) => (o.planN == null ? '–' : (o.planDone == null ? '?' : o.planDone) + '/' + o.planN)) + row('Plan level', (o) => (o.planLvl == null ? '–' : o.planLvl));
   t += row('Wins', (o) => o.wins.length || (o.keep ? 1 : 0));
@@ -1034,7 +1011,7 @@ async function ghPush() {
     for (let attempt = 0; attempt < 3; attempt++) {
       const cur = await ghGet(g);
       if (cur && cur.data) mergeIn(cur.data, true); // never overwrite entries made on another device
-      const body = { message: 'Backup ' + new Date().toISOString(), content: b64e(JSON.stringify(D)) };
+      const body = { message: 'Backup ' + new Date().toISOString(), content: b64e(JSON.stringify(Object.assign({}, D, { todo: todoExport() }))) };
       if (cur) body.sha = cur.sha;
       const r = await fetch(ghUrl(g), { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(g)), body: JSON.stringify(body) });
       if (r.ok) {
@@ -1052,6 +1029,13 @@ async function ghPush() {
     syncing = false;
     if (syncAgain) { syncAgain = false; setTimeout(ghPush, 1000); }
   }
+}
+
+/* Open checklist items, read by the Today hub (read-only; ticking stays here) */
+function todoExport() {
+  const items = [];
+  WEEKS.forEach((w) => itemsFor(w.n).forEach((i) => { if (!D.checks[i.id]) items.push({ n: w.n, t: i.t, when: i.when || '' }); }));
+  return { at: new Date().toISOString(), start: D.settings.start, go: goDate(), weeks: WEEKS.length, items };
 }
 
 /* ---------- Merge (restore) ---------- */
@@ -1145,15 +1129,15 @@ document.addEventListener('click', (e) => {
   if (a === 'ckhab') { const n = revWeek || defaultReviewWeek(), r = D.reviews[n] = D.reviews[n] || {}; r.habits = r.habits || {}; r.habits[k] = r.habits[k] === v ? null : v; r.at = new Date().toISOString(); save(); render(); return; }
   if (a === 'hset') {
     const x = (D.habits || []).find((q) => q.id === k); if (!x) return;
-    if (v === 'building' && building()) { toast('Build one habit at a time'); return; }
+    if (v === 'building' && buildingFor(x.who)) { toast('Build one habit at a time for each person'); return; }
     if (v === 'gone' && !confirm('Remove this idea?')) return;
     x.s = v; x.from = v === 'building' || v === 'held' ? todayStr() : x.from; x.upd = new Date().toISOString(); save(); render();
     toast(v === 'held' ? 'Marked held. Well done, all of you.' : v === 'building' ? 'Building from today' : v === 'gone' ? 'Removed' : 'Moved to ideas'); return;
   }
   if (a === 'hadd') {
-    const ti = document.getElementById('hnew-t'), ci = document.getElementById('hnew-cue'), t = ti && ti.value.trim(), cue = ci && ci.value.trim();
+    const ti = document.getElementById('hnew-t'), ci = document.getElementById('hnew-cue'), wi = document.getElementById('hnew-who'), t = ti && ti.value.trim(), cue = ci && ci.value.trim(), who = wi ? wi.value : '';
     if (!t) { toast('Write the habit first'); return; } if (!cue) { toast('Add the cue: the moment it is tied to'); return; }
-    (D.habits = D.habits || []).push({ id: 'h' + Date.now(), t, cue, s: 'idea', from: '', upd: new Date().toISOString() }); save(); render(); toast('Idea added'); return;
+    (D.habits = D.habits || []).push({ id: 'h' + Date.now(), t, cue, who, s: 'idea', from: '', upd: new Date().toISOString() }); save(); render(); toast('Idea added'); return;
   }
   if (a === 'tick') { if (D.checks[k]) delete D.checks[k]; else D.checks[k] = todayStr(); save(); render(); return; }
   if (a === 'additem') { const inp = document.getElementById('add-' + k), t = inp && inp.value.trim(); if (!t) return; (D.custom[k] = D.custom[k] || []).push({ id: 'c' + Date.now(), t }); save(); render(); return; }
@@ -1252,6 +1236,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- Start ---------- */
 render();
+if (localStorage.getItem('fc_build') !== BUILD) { localStorage.setItem('fc_build', BUILD); localStorage.setItem(DIRTY, '1'); } // new build: refresh the to-do list in the backup
 if (localStorage.getItem(DIRTY) && ghOn()) setTimeout(ghPush, 1500);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
