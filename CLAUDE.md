@@ -24,7 +24,8 @@ HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, n
 4. **Data shape is append-friendly:** `days[YYYY-MM-DD] = {rules:{meals,charge,bed,adults}, kids:{<id>:{screen(min), short(min), pack, melt, win}}}`;
    `checks[itemId] = date`; `custom[week] = [{id,t}]`; `targets[week] = {budget, short}` (minutes);
    `reviews[week] = {worked, slipped, change, decision, at, rules, adults ('most'|'some'|'rarely'),
-   kids:{<id>:{screen, short (avg min a day, from ScreenCoach weekly), pack (0-5), own (0-5), commit, win, next, happened}}}`.
+   kids:{<id>:{screen, short (avg min a day, from ScreenCoach weekly), pack (0-5), own (0-5), commit, win, next, happened,
+   planN (items planned, 0-5), planDone (0-planN), planLvl (1 List, 2 Place, 3 Time, 4 Check; v23, `PLAN_KIDS` only)}}}`.
    From v20 the Sunday check-in is the source of weekly figures; `wkData(n)` falls back to old daily `days` logs.
    Daily `days[..].kids[id]` now only gets `win` (text), `melt` and `slip` (tap counts).
    `commits[<kidId>|'us'] = [{t, from}]` is a history (latest `from` <= date applies; `t:''` ends it);

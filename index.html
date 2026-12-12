@@ -130,7 +130,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v22';
+const BUILD = 'v23';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -447,7 +447,8 @@ function wkData(n) {
       short: isNum(c.short) ? c.short : (o.short.length >= 3 ? Math.round(avg(o.short)) : null),
       pack: isNum(c.pack) ? c.pack : (o.packLogged >= 3 ? Math.min(5, o.packDone) : null),
       own: isNum(c.own) ? c.own : null, melt: o.melt, slip: o.slip, wins: o.wins, keep: c.win || '',
-      commit: c.commit || lvlOf(o.kept, o.marked)
+      commit: c.commit || lvlOf(o.kept, o.marked),
+      planN: isNum(c.planN) ? c.planN : null, planDone: isNum(c.planDone) ? c.planDone : null, planLvl: isNum(c.planLvl) ? c.planLvl : null
     };
   });
   out.done = !!(r.rules || kids().some((k) => isNum((rk[k.id] || {}).screen)));
@@ -587,7 +588,7 @@ function vToday() {
     // Sunday check-in prompt (Sat, Sun, and Monday for the week just gone)
     const g = pd(t).getDay(), cw = g === 1 ? weekNo(t) - 1 : weekNo(t);
     if (s === t && (g === 0 || g === 6 || g === 1) && cw >= 1 && !wkData(cw).done)
-      h += '<div class="note info" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Sunday check-in, 5 minutes.</b> Week ' + cw + ': screen time from ScreenCoach, pack days, one win each.</div><button class="btn sm" data-act="gocheck" data-v="' + cw + '">Start</button></div>';
+      h += '<div class="note info" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Sunday check-in, 5 minutes.</b> Week ' + cw + ': screen time from ScreenCoach, pack days, her week plan, one win each.</div><button class="btn sm" data-act="gocheck" data-v="' + cw + '">Start</button></div>';
   }
 
   // One-tap moments: optional, a quiet day needs nothing
@@ -650,6 +651,20 @@ function vCommits() {
 
 function defaultReviewWeek() { const n = weekNo(todayStr()); return Math.max(1, Math.min(n, WEEKS.length + 6)); }
 
+/* Week plan (v23): building the daughter's own week-planning habit. Ladder: 1 List, 2 Place, 3 Time, 4 Check */
+const PLAN_KIDS = ['b'];
+const PLAN_LVL = [[1, '1 List'], [2, '2 Place'], [3, '3 Time'], [4, '4 Check']];
+const PLAN_NEXT = { 1: 'Next level: put the fixed things on days first (school, tuition, family), then her items around them.', 2: 'Next level: give each item a time and a guess of how long, then compare the guess with what happened.', 3: 'Next level: a midweek check (Wednesday) where she moves things herself.', 4: 'Top level: she runs her own week. Keep the Sunday look-back going.' };
+function planTip(n, id) {
+  const c = ((D.reviews[n] || {}).kids || {})[id] || {}, p = ((D.reviews[n - 1] || {}).kids || {})[id] || {};
+  let t;
+  if (!isNum(c.planN)) t = 'Plan small: 3 things, each on a named day after morning work, in her Calendar with alerts.';
+  else if (!isNum(c.planDone)) t = 'Tick what happened before planning next week. No blame.';
+  else if (c.planN && c.planDone / c.planN < 0.5) t = 'Under half done: the plan was too big. Plan fewer next week, not stricter.';
+  else if (c.planN && c.planDone === c.planN && isNum(p.planN) && p.planN && p.planDone === p.planN) t = 'All done two weeks running: add one more item.';
+  else t = 'About right: keep the same size next week.';
+  return t + (isNum(c.planLvl) ? ' ' + PLAN_NEXT[c.planLvl] : '');
+}
 function vCheckin(n, W) {
   const r = D.reviews[n] || {}, slips = kids().reduce((a, k) => a + W.kids[k.id].slip, 0), dates = weekDates(n);
   const wide = (html) => html.replace('class="seg"', 'class="seg wide"');
@@ -669,6 +684,11 @@ function vCheckin(n, W) {
       '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Pack done, out of 5 weekdays</div>' + wide(seg('ckpack', id, five(d.pack), d.pack)) + '</div>' +
       '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Started the pack on their own<div class="when">Optional, from their week planner</div></div>' + wide(seg('ckown', id, five(d.own), d.own)) + '</div>' +
       (cm ? '<div class="row"><div class="lbl">Commitment kept<div class="when">' + esc(cm.t) + '</div></div>' + seg('ckcommit', id, LVL, d.commit) + '</div>' : '') +
+      (PLAN_KIDS.indexOf(id) >= 0 ? '<div class="q">Week plan</div><div class="when">Her own plan. She writes it; you ask questions. Look back first, then plan the new week.</div>' +
+        '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Items she planned last week</div>' + wide(seg('ckpn', id, [0, 1, 2, 3, 4, 5].map((v) => [v, String(v)]), d.planN)) + '</div>' +
+        (isNum(d.planN) && d.planN ? '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Items done</div>' + wide(seg('ckpd', id, Array.from({ length: d.planN + 1 }, (_, v) => [v, String(v), d.planN && v / d.planN >= 0.66 ? 'good' : v / d.planN < 0.5 ? 'bad' : '']), d.planDone)) + '</div>' : '') +
+        '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Planning level<div class="when">List · Place fixed things first · Time and guess how long · Check midweek</div></div>' + wide(seg('ckpl', id, PLAN_LVL, d.planLvl)) + '</div>' +
+        '<div class="note info small" id="ptip-' + id + '" style="margin-top:8px">' + esc(planTip(n, id)) + '</div>' : '') +
       (d.wins.length ? '<div class="when" style="padding-top:8px">Wins you tapped: ' + d.wins.map((w) => esc(w.t)).join(' · ') + '</div>' : '') +
       '<div class="q">One win to keep</div><input class="txt" type="text" maxlength="200" data-act="ckwin" data-k="' + id + '" value="' + esc(c.win || '') + '" placeholder="' + esc(d.wins.length ? d.wins[d.wins.length - 1].t : 'What went well this week?') + '">' +
       '<div class="q">One thing to change for ' + esc(k.name) + '</div><input class="txt" type="text" maxlength="200" data-act="ckchange" data-k="' + id + '" value="' + esc(c.next || '') + '">' +
@@ -850,6 +870,7 @@ function progTable(id) {
   let t = '<tr><th></th>' + ws.map((_, i) => '<th>W' + (from + i) + '</th>').join('') + '</tr>' +
     row('Pack, of 5', (o) => (o.pack == null ? '–' : o.pack)) + row('Meltdowns', (o) => o.melt) + row('Rule slips', (o) => o.slip);
   if (ws.some((o) => o.own != null)) t += row('Own start, of 5', (o) => (o.own == null ? '–' : o.own));
+  if (ws.some((o) => o.planN != null)) t += row('Plan done', (o) => (o.planN == null ? '–' : (o.planDone == null ? '?' : o.planDone) + '/' + o.planN)) + row('Plan level', (o) => (o.planLvl == null ? '–' : o.planLvl));
   t += row('Wins', (o) => o.wins.length || (o.keep ? 1 : 0));
   return '<table class="pt">' + t + '</table>';
 }
@@ -1043,10 +1064,10 @@ document.addEventListener('click', (e) => {
   if (a === 'mdec') { const o = kd(curDate, k, true); o[v] = Math.max(0, (isNum(o[v]) ? o[v] : 0) - 1); save(); render(); return; }
   if (a === 'mwin') { winOpen = winOpen === k ? null : k; render(); const wi = document.getElementById('win-' + k); if (wi) wi.focus(); return; }
   if (a === 'gocheck') { view = 'review'; revWeek = Number(v); render(); const c = document.getElementById('checkin'); if (c) c.scrollIntoView(); else window.scrollTo(0, 0); return; }
-  if (a === 'ckrules' || a === 'ckpack' || a === 'ckown' || a === 'ckcommit') {
+  if (a === 'ckrules' || a === 'ckpack' || a === 'ckown' || a === 'ckcommit' || a === 'ckpn' || a === 'ckpd' || a === 'ckpl') {
     const n = revWeek || defaultReviewWeek(), r = D.reviews[n] = D.reviews[n] || {}, pv = parseVal(v);
     if (a === 'ckrules') r[k] = r[k] === pv ? null : pv;
-    else { r.kids = r.kids || {}; const c = r.kids[k] = r.kids[k] || {}, f = { ckpack: 'pack', ckown: 'own', ckcommit: 'commit' }[a]; c[f] = c[f] === pv ? null : pv; }
+    else { r.kids = r.kids || {}; const c = r.kids[k] = r.kids[k] || {}, f = { ckpack: 'pack', ckown: 'own', ckcommit: 'commit', ckpn: 'planN', ckpd: 'planDone', ckpl: 'planLvl' }[a]; c[f] = c[f] === pv ? null : pv; if (a === 'ckpn' && isNum(c.planDone) && isNum(c.planN) && c.planDone > c.planN) c.planDone = c.planN; }
     r.at = new Date().toISOString(); save(); render(); return;
   }
   if (a === 'tick') { if (D.checks[k]) delete D.checks[k]; else D.checks[k] = todayStr(); save(); render(); return; }
