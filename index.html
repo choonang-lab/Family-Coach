@@ -130,7 +130,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v23';
+const BUILD = 'v24';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -653,6 +653,13 @@ function defaultReviewWeek() { const n = weekNo(todayStr()); return Math.max(1, 
 
 /* Week plan (v23): building the daughter's own week-planning habit. Ladder: 1 List, 2 Place, 3 Time, 4 Check */
 const PLAN_KIDS = ['b'];
+const PLAN_WHAT = '<details><summary class="small" style="padding:8px 0;cursor:pointer;color:var(--accent);font-weight:600">What counts as a plan?</summary><div class="small">' +
+  '<p style="margin:4px 0"><b>Three items, each specific, small and on a named day.</b></p>' +
+  '<div class="q">A good item</div><ul class="say"><li><b>Something she does:</b> \u201c2 pages of the science pack\u201d, not \u201cstudy more\u201d.</li><li><b>Has a day:</b> \u201cTuesday, after breakfast\u201d puts it in the morning work slot she already keeps.</li><li><b>Fits one sitting:</b> about 15\u201345 minutes.</li><li><b>Checkable yes or no,</b> so there is no argument on Sunday.</li></ul>' +
+  '<div class="q">A good mix of three</div><ol class="say"><li>One must-do: a pack page, or getting ready for school.</li><li>One of her own goals: a build sheet, a book to finish, a drawing.</li><li>One off-screen thing she wants: a swim, baking, meeting a friend.</li></ol>' +
+  '<div class="q">Not counted as her items</div><ul class="say"><li>Fixed things others set (tuition, family outings). At level 2 she places them first, but they are not her items.</li><li>Routines that already happen (meals, the morning work slot itself). What she does in the slot counts.</li></ul>' +
+  '<div class="q">When it counts as done</div><ul class="say"><li>Any time that week. A day slip does not count against her until level 3.</li></ul>' +
+  '<div class="q">Example</div><ul class="say"><li>Mon, after breakfast: science pack, pages 3\u20134</li><li>Wed: build sheet 2</li><li>Fri: swim with Dad</li></ul><p style="margin:6px 0 0">Three lines, in her Calendar with alerts or on the sheet at her desk.</p></div></details>';
 const PLAN_LVL = [[1, '1 List'], [2, '2 Place'], [3, '3 Time'], [4, '4 Check']];
 const PLAN_NEXT = { 1: 'Next level: put the fixed things on days first (school, tuition, family), then her items around them.', 2: 'Next level: give each item a time and a guess of how long, then compare the guess with what happened.', 3: 'Next level: a midweek check (Wednesday) where she moves things herself.', 4: 'Top level: she runs her own week. Keep the Sunday look-back going.' };
 function planTip(n, id) {
@@ -684,7 +691,7 @@ function vCheckin(n, W) {
       '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Pack done, out of 5 weekdays</div>' + wide(seg('ckpack', id, five(d.pack), d.pack)) + '</div>' +
       '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Started the pack on their own<div class="when">Optional, from their week planner</div></div>' + wide(seg('ckown', id, five(d.own), d.own)) + '</div>' +
       (cm ? '<div class="row"><div class="lbl">Commitment kept<div class="when">' + esc(cm.t) + '</div></div>' + seg('ckcommit', id, LVL, d.commit) + '</div>' : '') +
-      (PLAN_KIDS.indexOf(id) >= 0 ? '<div class="q">Week plan</div><div class="when">Her own plan. She writes it; you ask questions. Look back first, then plan the new week.</div>' +
+      (PLAN_KIDS.indexOf(id) >= 0 ? '<div class="q">Week plan</div><div class="when">Her own plan. She writes it; you ask questions. Look back first, then plan the new week.</div>' + PLAN_WHAT +
         '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Items she planned last week</div>' + wide(seg('ckpn', id, [0, 1, 2, 3, 4, 5].map((v) => [v, String(v)]), d.planN)) + '</div>' +
         (isNum(d.planN) && d.planN ? '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Items done</div>' + wide(seg('ckpd', id, Array.from({ length: d.planN + 1 }, (_, v) => [v, String(v), d.planN && v / d.planN >= 0.66 ? 'good' : v / d.planN < 0.5 ? 'bad' : '']), d.planDone)) + '</div>' : '') +
         '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Planning level<div class="when">List · Place fixed things first · Time and guess how long · Check midweek</div></div>' + wide(seg('ckpl', id, PLAN_LVL, d.planLvl)) + '</div>' +
