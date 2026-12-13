@@ -1,5 +1,7 @@
 # CLAUDE.md: Family Coach
 
+> **Read `~/app-kit/APPS.md` first** (on the owner's Mac): how the apps connect, one session per app, the `todo.json` contract for the Today hub, privacy and token rules. Update it if this change alters how apps connect.
+
 A private parenting-coach PWA. **Purpose since v25 (12 Dec 2026): habits the kids keep for themselves, more than screen
 minutes.** A habit = a cue + one action; one is built at a time (Plan, Habits) and counts as held after `HOLD_WEEKS` (3) weeks
 of "most days" in the Sunday check-in. Screen time is optional in the check-in (holiday minutes are not a fair test), and
