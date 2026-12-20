@@ -164,7 +164,8 @@ input[type=number]{width:80px;text-align:right;font-variant-numeric:tabular-nums
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 input.hm{width:54px}
 input.txt,textarea{width:100%}
-textarea{min-height:64px;resize:vertical;display:block}
+textarea{min-height:64px;resize:vertical;display:block;field-sizing:content;overflow-wrap:anywhere}
+textarea.grow{min-height:var(--tap-min);resize:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--tap-min);background:var(--accent);color:var(--on-accent);border:1px solid transparent;border-radius:var(--radius-md);padding:10px 16px;font:inherit;font-weight:700;font-size:15px}
 .btn.ghost{background:var(--chip);color:var(--ink);border-color:var(--line-strong)}
 .btn.sm{padding:6px 12px;font-size:13px}
@@ -251,7 +252,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v27';
+const BUILD = 'v28';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -659,7 +660,12 @@ function render() {
   $('#tabbar').innerHTML = TABS.map(([v, l]) => '<button class="' + (view === v ? 'on' : '') + '" data-act="tab" data-v="' + v + '">' + ICON[v] + l + '</button>').join('');
   const f = { today: vToday, plan: vPlan, review: vReview, scripts: vScripts, more: vMore }[view];
   $('#main').innerHTML = f();
+  growAll();
 }
+// Text boxes grow with what is typed (CSS field-sizing where supported, this as the fallback).
+const GROW_CSS = window.CSS && CSS.supports && CSS.supports('field-sizing', 'content');
+function grow(el) { if (GROW_CSS || !el || el.tagName !== 'TEXTAREA' || !el.offsetParent) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+function growAll() { if (!GROW_CSS) document.querySelectorAll('#main textarea').forEach(grow); }
 
 function seg(act, key, opts, val, extra) {
   return '<div class="seg">' + opts.map(([v, l, cls]) => '<button class="' + (val === v ? 'on ' + (cls || '') : '') + '" data-act="' + act + '" data-k="' + key + '" data-v="' + v + '"' + (extra || '') + '>' + l + '</button>').join('') + '</div>';
@@ -851,8 +857,8 @@ function vCheckin(n, W) {
         '<div class="row" style="display:block"><div class="lbl" style="margin-bottom:6px">Planning level<div class="when">List · Place fixed things first · Time and guess how long · Check midweek</div></div>' + wide(seg('ckpl', id, PLAN_LVL, d.planLvl)) + '</div>' +
         '<div class="note info small" id="ptip-' + id + '" style="margin-top:8px">' + esc(planTip(n, id)) + '</div>' : '') +
       (d.wins.length ? '<div class="when" style="padding-top:8px">Wins you tapped: ' + d.wins.map((w) => esc(w.t)).join(' · ') + '</div>' : '') +
-      '<div class="q">One win to keep</div><input class="txt" type="text" maxlength="200" data-act="ckwin" data-k="' + id + '" value="' + esc(c.win || '') + '" placeholder="' + esc(d.wins.length ? d.wins[d.wins.length - 1].t : 'What went well this week?') + '">' +
-      '<div class="q">One thing to change for ' + esc(k.name) + '</div><input class="txt" type="text" maxlength="200" data-act="ckchange" data-k="' + id + '" value="' + esc(c.next || '') + '">' +
+      '<div class="q">One win to keep</div><textarea class="grow" rows="1" maxlength="200" data-act="ckwin" data-k="' + id + '" placeholder="' + esc(d.wins.length ? d.wins[d.wins.length - 1].t : 'What went well this week?') + '">' + esc(c.win || '') + '</textarea>' +
+      '<div class="q">One thing to change for ' + esc(k.name) + '</div><textarea class="grow" rows="1" maxlength="200" data-act="ckchange" data-k="' + id + '">' + esc(c.next || '') + '</textarea>' +
       '</div>';
   });
   return h + '<div class="q">What we agreed</div><textarea data-act="rv" data-k="decision" placeholder="One change for next week, e.g. phones in the bag before we start the car">' + esc(r.decision || '') + '</textarea>' +
@@ -938,7 +944,7 @@ function vWords() {
 /* ---------- Mistake chats (occasional, not part of the daily log) ---------- */
 const OUTCOMES = [['A', 'Misread the axis or label'], ['B', 'Opposites or wording trap'], ['C', 'Rushing, careless'], ['D', 'Scale slip (what each line is worth)'], ['E', 'No running total'], ['F', 'Used memory instead of the data'], ['G', 'Concept gap'], ['H', 'Other']];
 let chatDraft = null, chatOpen = false, toolsOpen = false;
-document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'tools') toolsOpen = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'tools') toolsOpen = e.target.open; growAll(); }, true);
 function newDraft() { return { kid: (kids()[0] || {}).id, subject: 'Science', q: '', steps: ['', '', '', ''], wrong: null, out: [], notes: '', at: todayStr() }; }
 function vChats() {
   const d = chatDraft = chatDraft || newDraft(), list = (D.chats || []).slice().sort((a, b) => (b.at || '').localeCompare(a.at || '') || (b.upd || '').localeCompare(a.upd || ''));
@@ -1335,6 +1341,7 @@ document.addEventListener('change', (e) => {
 let rvTimer = null;
 document.addEventListener('input', (e) => {
   const el0 = e.target;
+  grow(el0);
   if (el0.dataset && el0.dataset.act === 'cd') {
     const d = chatDraft = chatDraft || newDraft(), k0 = el0.dataset.k; chatOpen = true;
     if (k0 === 'step') d.steps[Number(el0.dataset.i)] = el0.value; else d[k0] = el0.value;
