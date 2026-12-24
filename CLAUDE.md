@@ -54,6 +54,7 @@ HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, n
 5. **Merge never drops data:** restore and GitHub sync use `mergeIn` (phone wins per field, missing
    fields filled). Keep it that way.
 6. Colours are CSS tokens with a dark-mode override; never hard-code colours in markup.
+7. **Frame (v29, 24 Dec 2026):** shared App Kit frame (`~/app-kit/DESIGN.md`, Layout shell): icon-and-word tab bar, scrolling header with the app name on the first tab and the tab name elsewhere, More page in the shared order and words, a Theme switch (`fc_theme`, phone only). `render()` writes the header for every tab. The File path field shows only if a non-default path is saved.
 
 ## Where the content comes from
 The family handoff note kept outside this repo (screen-time plan and parenting advice sections).

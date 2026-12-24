@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Coach">
 <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111514" media="(prefers-color-scheme: dark)">
+<script id="theme-boot">(function(){try{var t=localStorage.getItem('fc_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&display=swap">
@@ -135,10 +136,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font-body);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) var(--space-4) var(--space-2);display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line)}
-.brand{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1.15;margin:0}
-.wk{font-size:13px;color:var(--muted);letter-spacing:.02em;min-height:18px}
-main{max-width:var(--content-max);margin:0 auto;padding:var(--space-4) var(--space-4) calc(92px + env(safe-area-inset-bottom))}
+main{max-width:var(--content-max);margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) var(--space-4) calc(92px + env(safe-area-inset-bottom))}
 nav#tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6}
 nav#tabbar button{flex:1;min-width:0;min-height:var(--tap-min);background:none;border:0;border-radius:10px;padding:5px 0 4px;color:var(--muted);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav#tabbar button.on{color:var(--accent);background:var(--accent-soft)}
@@ -148,6 +146,10 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stro
 .ch{font-weight:800;font-size:17px;line-height:1.3;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .h2{font-size:20px;font-weight:800;line-height:1.25;margin:2px 0 4px}
+/* Screen header (AppHeader): the kicker + .h2 that open a screen become eyebrow + Archivo title */
+main>.kicker{margin:0 2px;font-size:13px;text-transform:none;letter-spacing:.02em;font-weight:400;font-variant-numeric:tabular-nums}
+main>.h2{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1.15;margin:4px 2px 8px}
+main>.h2+.card,main>.h2+.note,main>.h2+.datebar,main>.h2+details{margin-top:var(--space-6)}
 .mute{color:var(--mute)}
 .small{font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -195,6 +197,10 @@ textarea.grow{min-height:var(--tap-min);resize:none}
 .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex-shrink:0;background:var(--good)}
 .dot.fired{background:var(--bad)}
 details.card>summary{list-style:none;cursor:pointer}
+/* the whole card heading opens the card, not just its words */
+details.card>summary{margin:calc(-1*var(--space-4));padding:var(--space-4)}
+details:not(.card)>summary{min-height:var(--tap-min);align-content:center}
+button.chip{min-height:var(--tap-min)}
 details.card>summary::-webkit-details-marker{display:none}
 .cal{display:grid;grid-template-columns:30px repeat(7,1fr);gap:4px;font-size:11px;color:var(--mute);text-align:center;align-items:center}
 .cal .c{height:22px;border-radius:5px;background:var(--chip)}
@@ -218,7 +224,7 @@ details.card>summary::-webkit-details-marker{display:none}
 .chart .val{fill:var(--ink);font-size:9px}
 .prog{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
 .prog span{text-align:right}
-#checkin{scroll-margin-top:100px}
+#checkin{scroll-margin-top:calc(env(safe-area-inset-top) + 16px)}
 svg.chart{width:100%;height:auto;display:block}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .lab{fill:var(--mute);font-size:9px}
@@ -247,12 +253,11 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 </style>
 </head>
 <body>
-<header><div id="wk" class="wk"></div><h1 class="brand">Family Coach</h1></header>
 <main id="main"></main>
 <nav id="tabbar"></nav>
 <div id="toast"></div>
 <script>
-const BUILD = 'v28';
+const BUILD = 'v29';
 const KEY = 'fc_data';
 const GHKEY = 'fc_gh';
 const DIRTY = 'fc_dirty';
@@ -646,7 +651,7 @@ function recommendation(n) {
 /* ---------- Rendering ---------- */
 let view = 'today', curDate = todayStr(), revWeek = null, followToday = true;
 const ICON = {
-  today: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>',
+  today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   plan: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
   review: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   scripts: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
@@ -656,10 +661,12 @@ const TABS = [['today', 'Today'], ['plan', 'Plan'], ['review', 'Review'], ['scri
 
 function render() {
   const n = weekNo(todayStr());
-  $('#wk').textContent = todayStr() < goDate() ? 'House rules start ' + nice(goDate()) : 'Week ' + n + ' · ' + (n > WEEKS.length ? 'Habits' : wk(n).title);
-  $('#tabbar').innerHTML = TABS.map(([v, l]) => '<button class="' + (view === v ? 'on' : '') + '" data-act="tab" data-v="' + v + '">' + ICON[v] + l + '</button>').join('');
+  $('#tabbar').innerHTML = TABS.map(([v, l]) => '<button class="' + (view === v ? 'on" aria-current="page' : '') + '" data-act="tab" data-v="' + v + '">' + ICON[v] + l + '</button>').join('');
   const f = { today: vToday, plan: vPlan, review: vReview, scripts: vScripts, more: vMore }[view];
-  $('#main').innerHTML = f();
+  const wkLine = todayStr() < goDate() ? 'House rules start ' + nice(goDate()) : 'Week ' + n;
+  const [eye, title] = { today: [nice(todayStr()) + ' · ' + wkLine, 'Family Coach'], plan: [wkLine + (n > WEEKS.length || todayStr() < goDate() ? '' : ' · ' + wk(n).title), 'Plan'],
+    review: ['Sunday check-in and trends', 'Review'], scripts: ['What to say in the moment', 'Scripts'], more: ['Settings and backup', 'More'] }[view];
+  $('#main').innerHTML = '<div class="kicker">' + esc(eye) + '</div><h1 class="h2">' + title + '</h1>' + f();
   growAll();
 }
 // Text boxes grow with what is typed (CSS field-sizing where supported, this as the fallback).
@@ -709,7 +716,7 @@ function progressMini() {
 
 function vToday() {
   const s = curDate, t = todayStr(), n = weekNo(s), x = day(s) || { rules: {}, kids: {} };
-  let h = '<div class="datebar"><button class="ib" data-act="day" data-v="-1" aria-label="Previous day">‹</button><div><b>' + (s === t ? 'Today' : nice(s)) + '</b><span class="mute small">' + (s === t ? nice(s) : (diffDays(s, t) === 1 ? 'Yesterday' : '')) + '</span></div><button class="ib" data-act="day" data-v="1" aria-label="Next day"' + (s >= t ? ' disabled' : '') + '>›</button></div>';
+  let h = '<div class="datebar"><button class="ib" data-act="day" data-v="-1" aria-label="Previous day">‹</button><div><b>' + (s === t ? 'Today' : nice(s)) + '</b><span class="mute small">' + (diffDays(s, t) === 1 ? 'Yesterday' : '') + '</span></div><button class="ib" data-act="day" data-v="1" aria-label="Next day"' + (s >= t ? ' disabled' : '') + '>›</button></div>';
 
   // Week banner
   const pre = s < goDate();
@@ -1066,7 +1073,7 @@ function winsList(id) {
 }
 
 function vScripts() {
-  return '<div class="note info">What to say in the moment. Keep it short, calm, and the same every time.</div>' +
+  return '<div class="note info">Keep it short, calm, and the same every time.</div>' +
     SCRIPTS.map((sc, i) => '<details class="card"' + (i === 0 ? ' open' : '') + '><summary><div class="ch">' + esc(sc.t) + '</div><div class="when">' + esc(sc.when) + '</div></summary>' +
       (sc.steps ? '<div class="q">' + esc(sc.stepsLabel || 'Setup') + '</div><ol class="say">' + sc.steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') +
       '<div class="q">Say / do</div><ul class="say">' + sc.say.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
@@ -1074,6 +1081,19 @@ function vScripts() {
       (sc.code ? '<div class="q">Lava block script (session 3)</div><pre class="code">' + esc(sc.code) + '</pre>' : '') + '</details>').join('');
 }
 
+/* Auto / Light / Dark: kept on this phone only, never in a backup. */
+function setLook(v) {
+  const el = document.documentElement;
+  try { if (v === 'auto') localStorage.removeItem('fc_theme'); else localStorage.setItem('fc_theme', v); } catch (e) {}
+  if (v === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', v);
+  lookBar();
+}
+function lookBar() {   /* the phone's status bar follows the chosen theme */
+  const v = document.documentElement.getAttribute('data-theme'), ms = [...document.querySelectorAll('meta[name="theme-color"]')];
+  ms.forEach((m) => { m.dataset.own = m.dataset.own || m.content; });
+  ms.forEach((m) => { m.content = v ? ms[v === 'dark' ? 1 : 0].dataset.own : m.dataset.own; });
+}
+function lookSeg() { return seg('look', '', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], document.documentElement.getAttribute('data-theme') || 'auto').replace('class="seg"', 'class="seg wide"'); }
 function vMore() {
   const g = ghCfg(), st = D.settings, lb = D.lastBackup;
   return '<div class="card"><div class="ch">Family</div>' +
@@ -1085,17 +1105,20 @@ function vMore() {
 
     '<div class="card"><div class="ch">Reminders</div><div class="small">Adds two repeating events to your calendar: the Sunday check-in at 8pm, and a monthly retell recording on the first Saturday.</div><div class="actions"><button class="btn" data-act="ics">Add to calendar</button></div></div>' +
 
-    '<div class="card"><div class="ch">Backup</div><div class="small">Your log lives only on this phone. Deleting the home-screen icon deletes it. ' + (lb ? 'Last backup: ' + nice(lb.at.slice(0, 10)) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : 'No backup yet.') + '</div>' +
-    '<div class="actions"><button class="btn" data-act="savefile">Save backup file</button><label class="btn ghost">Restore from file<input type="file" accept="application/json,.json" data-act="restorefile" hidden></label></div>' +
-    '<div class="when" style="margin-top:8px">Restore merges: entries on this phone are kept, missing ones are added.</div></div>' +
+    '<div class="card"><div class="ch">GitHub backup</div><div class="small mute">Backs up by itself to your private repo, a few seconds after each change.</div>' +
+    '<div class="small" style="margin-top:8px" id="syncline">' + syncLine() + '</div>' +
+    '<label class="field"><span>GitHub account</span><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" data-gh="owner" value="' + esc(g.owner || '') + '"></label>' +
+    '<label class="field"><span>Private repo</span><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" data-gh="repo" value="' + esc(g.repo || '') + '" placeholder="family-coach-data"></label>' +
+    (g.path && g.path !== 'family-coach.json' ? '<label class="field"><span>File path</span><input type="text" autocapitalize="off" autocorrect="off" data-gh="path" value="' + esc(g.path) + '"></label>' : '') +
+    '<label class="field"><span>Token</span><input type="password" autocomplete="off" data-gh="token" value="' + esc(g.token || '') + '" placeholder="github_pat_…"></label>' +
+    '<div class="actions"><button class="btn" data-act="ghsave">Save and back up</button><button class="btn ghost" data-act="ghpull">Restore from GitHub</button>' + (g.token ? '<button class="btn ghost" data-act="ghclear">Forget token</button>' : '') + '</div>' +
+    '<div class="when" style="margin-top:10px">Use a private repo only. The token stays on this phone and is never in a backup.</div></div>' +
 
-    '<div class="card"><div class="ch">Automatic backup to GitHub</div><div class="small">Saves your log to a <b>private</b> repo a few seconds after each change. Use a fine-grained token limited to that one repo, with Contents: read and write.</div>' +
-    '<label class="field"><span>GitHub owner</span><input type="text" autocapitalize="off" autocorrect="off" data-gh="owner" value="' + esc(g.owner || '') + '"></label>' +
-    '<label class="field"><span>Private repo</span><input type="text" autocapitalize="off" autocorrect="off" data-gh="repo" value="' + esc(g.repo || '') + '" placeholder="family-coach-data"></label>' +
-    '<label class="field"><span>File path</span><input type="text" autocapitalize="off" autocorrect="off" data-gh="path" value="' + esc(g.path || 'family-coach.json') + '"></label>' +
-    '<label class="field"><span>Token (stays on this phone, never in backup files)</span><input type="password" autocomplete="off" data-gh="token" value="' + esc(g.token || '') + '"></label>' +
-    '<div class="actions"><button class="btn" data-act="ghsave">Save and back up now</button><button class="btn ghost" data-act="ghpull">Restore from GitHub</button>' + (g.token ? '<button class="btn ghost" data-act="ghclear">Forget token</button>' : '') + '</div>' +
-    '<div class="when" style="margin-top:8px" id="syncline">' + syncLine() + '</div></div>' +
+    '<div class="card"><div class="ch">Backup file</div><div class="small mute">A second copy you keep yourself. Restoring keeps what is here and adds what is missing.</div>' +
+    '<div class="actions"><button class="btn ghost" data-act="savefile">Save backup file</button><label class="btn ghost">Restore from file<input type="file" accept="application/json,.json" data-act="restorefile" hidden></label></div>' +
+    '<div class="when" style="margin-top:10px">' + (lb ? 'Last backup: ' + nice(lb.at.slice(0, 10)) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : '<b>No backup yet.</b>') + ' Deleting the home-screen icon deletes this app’s data.</div></div>' +
+
+    '<div class="card"><div class="ch">Theme</div>' + lookSeg() + '</div>' +
     '<div class="build">Family Coach · build <span title="build">' + BUILD + '</span></div>';
 }
 
@@ -1236,6 +1259,7 @@ function parseVal(v) { return v === 'true' ? true : v === 'false' ? false : (/^\
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const a = el.dataset.act, k = el.dataset.k, v = el.dataset.v;
+  if (a === 'look') { setLook(v); render(); return; }
   if (a === 'tab') { view = v; if (v === 'today') { curDate = todayStr(); followToday = true; } render(); window.scrollTo(0, 0); return; }
   if (a === 'day') { const nd = addDays(curDate, Number(v)); if (nd <= todayStr()) { curDate = nd; followToday = nd === todayStr(); render(); } return; }
   if (a === 'rweek') { revWeek = Math.max(1, (revWeek || defaultReviewWeek()) + Number(v)); render(); return; }
@@ -1288,7 +1312,7 @@ document.addEventListener('click', (e) => {
   if (a === 'savefile') { saveFile(); return; }
   if (a === 'ghsave') {
     const g = {}; document.querySelectorAll('[data-gh]').forEach((i) => { g[i.dataset.gh] = i.value.trim(); });
-    if (!g.owner || !g.repo || !g.token) { toast('Fill in owner, repo and token'); return; }
+    if (!g.owner || !g.repo || !g.token) { toast('Fill in account, repo and token'); return; }
     localStorage.setItem(GHKEY, JSON.stringify(g)); localStorage.setItem(DIRTY, '1'); ghPush(); return;
   }
   if (a === 'ghpull') {
@@ -1362,6 +1386,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Start ---------- */
+lookBar();
 render();
 if (localStorage.getItem('fc_build') !== BUILD) { localStorage.setItem('fc_build', BUILD); localStorage.setItem(DIRTY, '1'); } // new build: refresh the to-do list in the backup
 if (localStorage.getItem(DIRTY) && ghOn()) setTimeout(ghPush, 1500);
